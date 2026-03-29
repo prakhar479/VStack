@@ -52,6 +52,20 @@ class SystemCollector:
             "tier_switches": 0,
             "total_chunks_registered": 0,
         }
+        self.demo_flow: dict[str, Any] = {
+            "phase": "idle",
+            "video_id": "",
+            "source_name": "",
+            "source_bytes": 0,
+            "metadata_url": "",
+            "upload_seconds": None,
+            "playback_seconds": None,
+            "upload_chunks_seen": 0,
+            "playback_chunks_seen": 0,
+            "dedup_hits_seen": 0,
+            "last_error": "",
+            "updated_at": "",
+        }
         self._lock = Lock()
         self._subscribers: list[asyncio.Queue] = []
 
@@ -83,6 +97,93 @@ class SystemCollector:
             self._dispatch_to_subscribers(event)
 
             ev = event.get("event", "")
+
+            if ev.startswith("ui_"):
+                self.demo_flow["updated_at"] = event.get("ts", "")
+
+            if ev == "ui_upload_requested":
+                self.demo_flow.update(
+                    {
+                        "phase": "upload_requested",
+                        "video_id": str(event.get("video_id", "")),
+                        "source_name": str(event.get("source_name", "")),
+                        "source_bytes": int(event.get("source_bytes", 0) or 0),
+                        "metadata_url": str(event.get("metadata_url", "")),
+                        "upload_seconds": None,
+                        "playback_seconds": None,
+                        "upload_chunks_seen": 0,
+                        "playback_chunks_seen": 0,
+                        "dedup_hits_seen": 0,
+                        "last_error": "",
+                    }
+                )
+
+            elif ev == "ui_upload_staged":
+                self.demo_flow.update(
+                    {
+                        "phase": "upload_staged",
+                        "video_id": str(event.get("video_id", self.demo_flow.get("video_id", ""))),
+                        "source_name": str(event.get("source_name", self.demo_flow.get("source_name", ""))),
+                        "source_bytes": int(event.get("source_bytes", self.demo_flow.get("source_bytes", 0)) or 0),
+                        "metadata_url": str(event.get("metadata_url", self.demo_flow.get("metadata_url", ""))),
+                        "last_error": "",
+                    }
+                )
+
+            elif ev == "ui_upload_started":
+                self.demo_flow["phase"] = "uploading"
+
+            elif ev == "ui_upload_completed":
+                self.demo_flow.update(
+                    {
+                        "phase": "uploaded",
+                        "video_id": str(event.get("video_id", self.demo_flow.get("video_id", ""))),
+                        "metadata_url": str(event.get("metadata_url", self.demo_flow.get("metadata_url", ""))),
+                        "upload_seconds": float(event.get("upload_seconds", 0.0) or 0.0),
+                        "last_error": "",
+                    }
+                )
+
+            elif ev == "ui_upload_failed":
+                self.demo_flow.update(
+                    {
+                        "phase": "upload_failed",
+                        "video_id": str(event.get("video_id", self.demo_flow.get("video_id", ""))),
+                        "metadata_url": str(event.get("metadata_url", self.demo_flow.get("metadata_url", ""))),
+                        "last_error": str(event.get("detail", "upload_failed")),
+                    }
+                )
+
+            elif ev == "ui_playback_started":
+                self.demo_flow.update(
+                    {
+                        "phase": "playing",
+                        "video_id": str(event.get("video_id", self.demo_flow.get("video_id", ""))),
+                        "metadata_url": str(event.get("metadata_url", self.demo_flow.get("metadata_url", ""))),
+                        "last_error": "",
+                    }
+                )
+
+            elif ev == "ui_playback_completed":
+                self.demo_flow.update(
+                    {
+                        "phase": "playback_completed",
+                        "video_id": str(event.get("video_id", self.demo_flow.get("video_id", ""))),
+                        "metadata_url": str(event.get("metadata_url", self.demo_flow.get("metadata_url", ""))),
+                        "playback_seconds": float(event.get("playback_seconds", 0.0) or 0.0),
+                        "last_error": "",
+                    }
+                )
+
+            elif ev == "ui_playback_failed":
+                self.demo_flow.update(
+                    {
+                        "phase": "playback_failed",
+                        "video_id": str(event.get("video_id", self.demo_flow.get("video_id", ""))),
+                        "metadata_url": str(event.get("metadata_url", self.demo_flow.get("metadata_url", ""))),
+                        "last_error": str(event.get("detail", "playback_failed")),
+                    }
+                )
 
             if ev == "circuit_state_change":
                 node = self._ensure_node(event.get("node_url", ""))
@@ -121,6 +222,8 @@ class SystemCollector:
             elif ev == "chunk_played":
                 client = self._ensure_client(event.get("client_id", ""))
                 client.chunks_played += 1
+                if self.demo_flow.get("phase") == "playing":
+                    self.demo_flow["playback_chunks_seen"] = int(self.demo_flow.get("playback_chunks_seen", 0)) + 1
 
             elif ev == "tier_switch":
                 client = self._ensure_client(event.get("client_id", ""))
@@ -129,6 +232,8 @@ class SystemCollector:
 
             elif ev == "dedup_match":
                 self.stats["dedup_hits"] += 1
+                if self.demo_flow.get("phase") in {"upload_requested", "uploading", "uploaded"}:
+                    self.demo_flow["dedup_hits_seen"] = int(self.demo_flow.get("dedup_hits_seen", 0)) + 1
 
             elif ev == "integrity_fail":
                 self.stats["integrity_fails"] += 1
@@ -140,6 +245,8 @@ class SystemCollector:
                 chunk = self._ensure_chunk(event.get("chunk_id", ""))
                 chunk.video_id = event.get("video_id", chunk.video_id)
                 self.stats["total_chunks_registered"] += 1
+                if self.demo_flow.get("phase") in {"upload_requested", "uploading", "uploaded"}:
+                    self.demo_flow["upload_chunks_seen"] = int(self.demo_flow.get("upload_chunks_seen", 0)) + 1
 
             elif ev == "shard_registered":
                 node = self._ensure_node(event.get("node_url", ""))
@@ -160,6 +267,7 @@ class SystemCollector:
                 "saga_transitions": list(self.saga_transitions),
                 "recent_events": list(self.events)[:50],
                 "stats": dict(self.stats),
+                "demo_flow": dict(self.demo_flow),
             }
 
     async def subscribe(self) -> asyncio.Queue:

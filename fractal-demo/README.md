@@ -66,6 +66,30 @@ The dashboard UI is now a richer control deck with:
 - log depth controls and clear action
 - chunk inspector and format distribution chart
 - event-rate timeline and advantage lens cards
+- interactive local video preview player with one-click upload and adaptive playback triggers
+
+## Browser Uploader + Player (Interactive)
+
+With the stack running, open `http://localhost:9000` and use the
+Mission Deck lanes to:
+- select a local video file and preview it in-browser
+- upload it to FRACTAL directly from the dashboard UI
+- trigger adaptive FRACTAL playback for the uploaded video id
+- watch resulting telemetry and event flow in the same control deck
+
+At-a-glance UX improvements in the Mission Deck:
+- clear lane separation: Local Preview Lane vs Distributed Playback Lane
+- end-to-end process journey steps with progress bar and phase labels
+- service flow map (browser -> dashboard -> uploader -> metadata -> edge -> client)
+- timeline view of process milestones and failures
+- session KPI delta cards for upload/playback validation
+
+If you recently pulled this change, rebuild containers once so the dashboard has
+uploader/player runtime dependencies:
+
+```bash
+docker compose up -d --build
+```
 
 ## Interactive Upload + Real-Time Stream
 

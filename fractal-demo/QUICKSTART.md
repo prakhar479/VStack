@@ -61,6 +61,13 @@ For non-interactive automation:
 python -m tools.demo --start-stack --no-interactive --run-client
 ```
 
+### Optional: Browser Uploader + Player
+
+Open `http://localhost:9000` and use the Mission Deck:
+- Local Preview Lane for browser-only source validation
+- Distributed Playback Lane for FRACTAL upload + adaptive playback actions
+- Process Visualization board for end-to-end stage tracking at a glance
+
 ## 5. Run Interactive Local Upload + Stream Demo
 
 This flow prompts for a local video path, uploads it, and streams playback while

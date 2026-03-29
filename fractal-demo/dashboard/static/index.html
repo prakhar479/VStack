@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FRACTAL Live Control Deck</title>
+<title>FRACTAL Mission Deck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
   *, *::before, *::after {
@@ -14,524 +14,652 @@
   }
 
   :root {
-    --bg-1: #060d1a;
-    --bg-2: #0e1730;
-    --panel: #101d36;
-    --panel-2: #142645;
-    --line: #2a3f67;
-    --line-soft: #203353;
-    --text: #e1ecff;
-    --muted: #90a6ce;
-    --accent: #34d399;
-    --accent-2: #2dd4bf;
-    --accent-3: #fb7185;
-    --ok: #22c55e;
+    --bg-a: #040b17;
+    --bg-b: #0b1b35;
+    --panel: #0f203e;
+    --panel-soft: #12284b;
+    --line: #25456f;
+    --line-soft: #1b3659;
+    --text: #e9f3ff;
+    --muted: #9cb6d8;
+    --lane-local: #38bdf8;
+    --lane-network: #34d399;
     --warn: #f59e0b;
     --bad: #ef4444;
-    --blue: #60a5fa;
+    --ok: #22c55e;
     --teal: #2dd4bf;
+    --blue: #60a5fa;
     --mono: "IBM Plex Mono", "SFMono-Regular", "Consolas", monospace;
-    --sans: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+    --sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
   }
 
   body {
     margin: 0;
-    min-height: 100vh;
     color: var(--text);
     font-family: var(--sans);
     background:
-      radial-gradient(1200px 600px at -10% -20%, #18477a44, transparent 70%),
-      radial-gradient(900px 500px at 105% -10%, #0f766e33, transparent 65%),
-      linear-gradient(165deg, var(--bg-1), var(--bg-2));
+      radial-gradient(1200px 650px at -20% -10%, #1d4ed844, transparent 72%),
+      radial-gradient(1000px 650px at 120% 0%, #0f766e33, transparent 72%),
+      linear-gradient(160deg, var(--bg-a), var(--bg-b));
+    min-height: 100vh;
   }
 
-  .page {
-    max-width: 1650px;
+  .shell {
+    max-width: 1720px;
     margin: 0 auto;
     padding: 14px;
+    display: grid;
+    gap: 12px;
   }
 
-  .topbar {
+  .hero {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(150deg, #102745dd, #0d1f3add);
+    padding: 14px;
     display: grid;
-    grid-template-columns: 1.2fr auto;
+    grid-template-columns: 1.4fr auto;
     gap: 10px;
     align-items: center;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: linear-gradient(135deg, #10203cdd, #0f1b33dd);
     backdrop-filter: blur(8px);
   }
 
-  .title-wrap h1 {
+  .hero h1 {
     margin: 0;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-  }
-
-  .title-wrap p {
-    margin: 4px 0 0 0;
-    color: var(--muted);
-    font-size: 12px;
+    font-size: 24px;
+    font-weight: 800;
     letter-spacing: 0.02em;
   }
 
-  .status {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    justify-content: flex-end;
+  .hero p {
+    margin: 6px 0 0 0;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 13px;
+  }
+
+  .hero-status {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .pill {
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: #10213c;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+    font-weight: 600;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
   }
 
   .dot {
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: var(--bad);
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55);
   }
 
   .dot.live {
     background: var(--ok);
-    animation: pulse 1.8s infinite;
+    animation: pulse 1.9s infinite;
   }
 
   @keyframes pulse {
-    0% {
-      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
-    }
-    70% {
-      box-shadow: 0 0 0 8px rgba(34, 197, 94, 0);
-    }
-    100% {
-      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
-    }
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); }
+    70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.0); }
   }
 
-  .toolbar {
-    margin-top: 12px;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  .board {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(160deg, #10213ddd, #0f1e37dd);
+    overflow: hidden;
+  }
+
+  .board-header {
+    border-bottom: 1px solid var(--line-soft);
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     gap: 10px;
   }
 
-  .tool-card {
-    border: 1px solid var(--line-soft);
-    border-radius: 10px;
-    background: linear-gradient(180deg, #11213cdd, #0f1d33dd);
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-height: 84px;
+  .board-title {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 11px;
+    font-weight: 700;
   }
 
-  .tool-label {
+  .board-body {
+    padding: 12px;
+  }
+
+  .process-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 12px;
+  }
+
+  .journey-wrap {
+    display: grid;
+    gap: 10px;
+  }
+
+  .journey {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .journey-step {
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    background: #0e1b33;
+    padding: 10px 8px;
+    display: grid;
+    gap: 6px;
+    min-height: 98px;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .journey-step .num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid #31567f;
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .journey-step .name {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .journey-step .desc {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+
+  .journey-step.pending {
+    opacity: 0.72;
+  }
+
+  .journey-step.active {
+    border-color: #2dd4bf;
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px #2dd4bf33 inset;
+  }
+
+  .journey-step.active .num {
+    border-color: #2dd4bf;
+    color: #9ff4ea;
+  }
+
+  .journey-step.done {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 1px #22c55e22 inset;
+  }
+
+  .journey-step.done .num {
+    border-color: #22c55e;
+    color: #9ff8bf;
+  }
+
+  .journey-step.error {
+    border-color: var(--bad);
+    box-shadow: 0 0 0 1px #ef444433 inset;
+  }
+
+  .journey-step.error .num {
+    border-color: #ef4444;
+    color: #fecaca;
+  }
+
+  .progress-track {
+    height: 9px;
+    border-radius: 999px;
+    background: #081325;
+    border: 1px solid var(--line-soft);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #2dd4bf, #60a5fa);
+    transition: width 0.28s ease;
+  }
+
+  .phase-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .flow-map {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+
+  .flow-row {
+    display: grid;
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    gap: 6px;
+    align-items: center;
+  }
+
+  .flow-node {
+    grid-column: span 2;
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    background: #0d1a30;
+    padding: 8px;
+    min-height: 58px;
+    display: grid;
+    gap: 4px;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  .flow-node .n-title {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 700;
+  }
+
+  .flow-node .n-status {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: #cde4ff;
+  }
+
+  .flow-node.active {
+    border-color: #2dd4bf;
+    box-shadow: 0 0 0 1px #2dd4bf22 inset;
+  }
+
+  .flow-node.idle {
+    opacity: 0.74;
+  }
+
+  .flow-arrow {
+    grid-column: span 1;
+    text-align: center;
+    color: #5f8fbb;
+    font-size: 16px;
+    user-select: none;
+  }
+
+  .timeline-box {
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    background: #0d1a31;
+    padding: 8px;
+    max-height: 214px;
+    overflow-y: auto;
+    display: grid;
+    gap: 7px;
+  }
+
+  .timeline-item {
+    border-left: 3px solid #355f8d;
+    padding-left: 8px;
+    font-size: 11px;
+    display: grid;
+    gap: 2px;
+  }
+
+  .timeline-item.ok {
+    border-color: #22c55e;
+  }
+
+  .timeline-item.warn {
+    border-color: #f59e0b;
+  }
+
+  .timeline-item.bad {
+    border-color: #ef4444;
+  }
+
+  .timeline-item .t-time {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+  }
+
+  .demo-lanes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .lane {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(165deg, #10213cdd, #0e1d35dd);
+    overflow: hidden;
+  }
+
+  .lane-header {
+    border-bottom: 1px solid var(--line-soft);
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lane-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .lane-badge {
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    border: 1px solid;
+  }
+
+  .lane-badge.local {
+    color: #aee7ff;
+    border-color: #1976a7;
+    background: #10334f;
+  }
+
+  .lane-badge.network {
+    color: #9ff8cf;
+    border-color: #157a57;
+    background: #0f392d;
+  }
+
+  .lane-body {
+    padding: 12px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .lane-note {
+    border: 1px dashed var(--line-soft);
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .lane-note.local {
+    border-color: #1f6d95;
+    background: #0e2941;
+    color: #b8e6ff;
+  }
+
+  .lane-note.network {
+    border-color: #1f7a5c;
+    background: #102f26;
+    color: #baf8db;
+  }
+
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .field label {
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--muted);
-    font-weight: 600;
+    font-weight: 700;
   }
 
-  .tool-card button,
-  .tool-card select,
-  .tool-card input {
+  .field input {
     width: 100%;
     border: 1px solid var(--line);
     border-radius: 8px;
-    padding: 8px 10px;
     background: #0b1730;
     color: var(--text);
-    font-family: var(--sans);
+    padding: 8px 10px;
     font-size: 12px;
+    font-family: var(--sans);
   }
 
-  .tool-card button {
-    cursor: pointer;
-    font-weight: 600;
+  .preview-wrap {
+    border: 1px solid #1d3f6a;
+    border-radius: 10px;
+    background: #050d1a;
+    overflow: hidden;
+  }
+
+  .preview-player {
+    width: 100%;
+    min-height: 245px;
+    display: block;
+    background: #00050d;
+  }
+
+  .meta-list {
+    display: grid;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .btn {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-family: var(--sans);
+    color: var(--text);
+    font-weight: 700;
     letter-spacing: 0.02em;
-    transition: transform 0.15s ease, border-color 0.15s ease;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
   }
 
-  .tool-card button:hover {
+  .btn:hover {
     transform: translateY(-1px);
-    border-color: var(--accent-2);
+    border-color: #39d3bf;
   }
 
-  .tool-inline {
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+  }
+
+  .btn-upload {
+    background: linear-gradient(140deg, #0f4f70, #167fab);
+  }
+
+  .btn-play {
+    background: linear-gradient(140deg, #11513f, #168866);
+  }
+
+  .status-box {
+    border: 1px dashed #325880;
+    border-radius: 8px;
+    background: #0d1b31;
+    padding: 9px;
+    color: var(--muted);
+    font-size: 12px;
+    min-height: 40px;
     display: flex;
     align-items: center;
+  }
+
+  .status-box.ok {
+    border-color: #206f52;
+    color: #9ff6cb;
+    background: #0f2b22;
+  }
+
+  .status-box.warn {
+    border-color: #805c20;
+    color: #fbd38d;
+    background: #352911;
+  }
+
+  .status-box.bad {
+    border-color: #8a2020;
+    color: #fecaca;
+    background: #391010;
+  }
+
+  .dx-box {
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    background: #0e1a2f;
+    padding: 9px;
+    display: grid;
     gap: 8px;
+  }
+
+  .dx-title {
     color: var(--muted);
-    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 10px;
+    font-weight: 700;
   }
 
-  .tool-inline input[type="checkbox"] {
-    width: auto;
-    margin: 0;
+  .cmd-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
   }
 
-  .stats {
-    margin-top: 12px;
+  .cmd-row code {
+    display: block;
+    background: #071224;
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    padding: 6px;
+    color: #b7d6ff;
+    font-size: 10px;
+    font-family: var(--mono);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .cmd-copy {
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    background: #0f223f;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 6px 8px;
+    cursor: pointer;
+  }
+
+  .kpi-grid {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 10px;
   }
 
-  .stat {
+  .kpi {
     border: 1px solid var(--line-soft);
-    border-radius: 10px;
-    background: linear-gradient(180deg, #12233fdd, #0f1e37dd);
+    border-radius: 11px;
+    background: linear-gradient(180deg, #11233fdd, #102037dd);
     padding: 10px;
+    min-height: 84px;
   }
 
-  .stat .label {
-    color: var(--muted);
+  .kpi .name {
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.07em;
-    font-weight: 600;
+    color: var(--muted);
+    font-weight: 700;
   }
 
-  .stat .value {
+  .kpi .value {
     margin-top: 6px;
     font-size: 24px;
-    font-weight: 700;
-    color: var(--blue);
+    font-weight: 800;
     line-height: 1;
+    color: #9ed0ff;
   }
 
-  .main-grid {
-    margin-top: 12px;
+  .kpi .sub {
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .workspace {
     display: grid;
     gap: 12px;
-    grid-template-columns: 1.15fr 1.15fr 1fr;
-    grid-auto-rows: minmax(180px, auto);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
   }
 
-  .card {
+  .panel {
     border: 1px solid var(--line);
-    border-radius: 12px;
-    background: linear-gradient(165deg, #12243fdf, #101c32df);
+    border-radius: 14px;
+    background: linear-gradient(165deg, #10213cdd, #0f1e37dd);
     overflow: hidden;
     min-height: 0;
+    align-self: start;
   }
 
-  .card-header {
+  .panel-head {
     border-bottom: 1px solid var(--line-soft);
     padding: 10px 12px;
-    font-size: 11px;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.08em;
+    font-size: 11px;
+    font-weight: 700;
     display: flex;
     justify-content: space-between;
-    align-items: center;
     gap: 8px;
-    font-weight: 600;
+    align-items: center;
   }
 
-  .card-body {
+  .panel-body {
     padding: 10px 12px;
-  }
-
-  .adv-grid {
-    display: grid;
-    gap: 10px;
-  }
-
-  .adv-row {
-    border: 1px solid var(--line-soft);
-    border-radius: 9px;
-    background: #0e1b30;
-    padding: 8px;
-  }
-
-  .adv-row .meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 11px;
-    margin-bottom: 6px;
-  }
-
-  .adv-row .meta .name {
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  .adv-row .meta .val {
-    color: var(--text);
-    font-weight: 600;
-    font-family: var(--mono);
-  }
-
-  .bar {
-    width: 100%;
-    height: 8px;
-    border-radius: 999px;
-    background: #0a1528;
-    border: 1px solid var(--line-soft);
-    overflow: hidden;
-  }
-
-  .bar > span {
-    display: block;
-    height: 100%;
-    width: 0;
-    transition: width 0.35s ease;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  }
-
-  .node-grid,
-  .bandit-list,
-  .client-grid,
-  .saga-list,
-  .event-log {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .node-row,
-  .client-row {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    border: 1px solid var(--line-soft);
-    background: #0f1b30;
-    border-radius: 8px;
-    padding: 8px;
-  }
-
-  .node-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .node-dot.CLOSED {
-    background: var(--ok);
-  }
-
-  .node-dot.OPEN {
-    background: var(--bad);
-  }
-
-  .node-dot.HALF_OPEN {
-    background: var(--warn);
-  }
-
-  .node-dot.UNKNOWN {
-    background: #64748b;
-  }
-
-  .mono {
-    font-family: var(--mono);
-  }
-
-  .muted {
-    color: var(--muted);
-  }
-
-  .bandit-row {
-    display: grid;
-    grid-template-columns: 98px 1fr 42px;
-    gap: 8px;
-    align-items: center;
-    font-size: 11px;
-  }
-
-  .bandit-bg {
-    height: 10px;
-    border-radius: 999px;
-    border: 1px solid var(--line-soft);
-    background: #091426;
-    overflow: hidden;
-  }
-
-  .bandit-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #22c55e, #06b6d4);
-    transition: width 0.4s ease;
-  }
-
-  .tier {
-    border-radius: 999px;
-    padding: 2px 8px;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: 700;
-  }
-
-  .tier.tier-720p {
-    background: #17335b;
-    color: #93c5fd;
-  }
-
-  .tier.tier-1080p {
-    background: #11382f;
-    color: #86efac;
-  }
-
-  .tier.tier-4K {
-    background: #4c1d36;
-    color: #f9a8d4;
-  }
-
-  .chart-wrap {
-    height: 190px;
-  }
-
-  .heat-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(20px, 1fr));
-    gap: 4px;
-  }
-
-  .heat-cell {
-    width: 100%;
-    aspect-ratio: 1;
-    border-radius: 4px;
-    border: 1px solid #2b3e60;
-    cursor: pointer;
-    transition: transform 0.12s ease, border-color 0.12s ease;
-  }
-
-  .heat-cell:hover {
-    transform: translateY(-1px);
-    border-color: #90a6ce;
-  }
-
-  .heat-cell.selected {
-    box-shadow: 0 0 0 1px #ffffffbb inset;
-  }
-
-  .inspector {
-    display: grid;
-    gap: 7px;
-    font-size: 12px;
-  }
-
-  .inspector-row {
-    display: grid;
-    grid-template-columns: 108px 1fr;
-    gap: 8px;
-    border-bottom: 1px dashed var(--line-soft);
-    padding-bottom: 5px;
-  }
-
-  .inspector-row .k {
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-size: 10px;
-  }
-
-  .saga-list,
-  .event-log {
-    max-height: 270px;
-    overflow-y: auto;
-    padding-right: 4px;
-  }
-
-  .saga-row {
-    display: grid;
-    grid-template-columns: 70px 96px 1fr;
-    gap: 8px;
-    align-items: center;
-    font-size: 11px;
-    border: 1px solid var(--line-soft);
-    border-radius: 8px;
-    background: #0f1b30;
-    padding: 7px;
-  }
-
-  .state-badge {
-    border-radius: 999px;
-    padding: 2px 8px;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: 700;
-    width: fit-content;
-  }
-
-  .state-badge.PREPARING {
-    background: #3b2a0f;
-    color: #fcd34d;
-  }
-
-  .state-badge.DISTRIBUTED {
-    background: #132f4b;
-    color: #93c5fd;
-  }
-
-  .state-badge.CLEANUP {
-    background: #40203f;
-    color: #f9a8d4;
-  }
-
-  .state-badge.STABLE {
-    background: #123226;
-    color: #86efac;
-  }
-
-  .event-row {
-    display: grid;
-    grid-template-columns: 66px 78px 140px 1fr;
-    gap: 7px;
-    align-items: center;
-    border-bottom: 1px solid #1a2a47;
-    padding: 5px 0;
-    font-size: 11px;
-  }
-
-  .event-comp {
-    padding: 2px 6px;
-    border-radius: 4px;
-    text-align: center;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: 700;
-  }
-
-  .event-comp.edge {
-    background: #17335b;
-    color: #93c5fd;
-  }
-
-  .event-comp.client {
-    background: #11382f;
-    color: #86efac;
-  }
-
-  .event-comp.meta_engine {
-    background: #3f2a0f;
-    color: #fdba74;
-  }
-
-  .event-comp.metadata {
-    background: #1f365f;
-    color: #bfdbfe;
-  }
-
-  .event-comp.uploader {
-    background: #1a4035;
-    color: #99f6e4;
-  }
-
-  .event-comp.unknown {
-    background: #273750;
-    color: #cbd5e1;
   }
 
   .span-2 {
@@ -542,48 +670,244 @@
     grid-column: span 3;
   }
 
-  .placeholder {
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .pulse-panel .chart-grid {
+    grid-auto-rows: minmax(248px, 248px);
+    align-items: stretch;
+  }
+
+  .chart-box {
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    background: #0d1a2f;
+    padding: 8px;
+    min-height: 220px;
+  }
+
+  .pulse-panel .chart-box {
+    min-height: 248px;
+    height: 248px;
+    max-height: 248px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pulse-panel .chart-box canvas {
+    display: block;
+    width: 100% !important;
+    height: calc(100% - 22px) !important;
+  }
+
+  .chart-title {
     color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .node-grid,
+  .client-grid {
+    display: grid;
+    gap: 8px;
+  }
+
+  .node-row,
+  .client-row {
+    border: 1px solid var(--line-soft);
+    border-radius: 9px;
+    background: #0e1a30;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .node-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .node-dot.CLOSED { background: #22c55e; }
+  .node-dot.OPEN { background: #ef4444; }
+  .node-dot.HALF_OPEN { background: #f59e0b; }
+  .node-dot.UNKNOWN { background: #64748b; }
+
+  .mono {
+    font-family: var(--mono);
+  }
+
+  .tier {
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+  }
+
+  .tier.tier-720p { background: #17345c; color: #93c5fd; }
+  .tier.tier-1080p { background: #123b33; color: #86efac; }
+  .tier.tier-4K { background: #48242c; color: #fca5a5; }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .tool {
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    background: #0d1a30;
+    padding: 8px;
+    display: grid;
+    gap: 6px;
+    min-height: 76px;
+  }
+
+  .tool .label {
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+  }
+
+  .tool input,
+  .tool select,
+  .tool button {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #0a162a;
+    color: var(--text);
+    padding: 7px 8px;
     font-size: 12px;
+    font-family: var(--sans);
+  }
+
+  .tool button {
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .tool-inline {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .tool-inline input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+  }
+
+  .event-log {
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    background: #0d1a31;
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .event-row {
+    display: grid;
+    grid-template-columns: 76px 102px 170px 1fr;
+    gap: 7px;
+    border-bottom: 1px solid #1a2c47;
+    padding: 6px 0;
+    font-size: 11px;
+    align-items: center;
+  }
+
+  .event-tag {
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .event-tag.edge { background: #17345c; color: #93c5fd; }
+  .event-tag.client { background: #123b33; color: #86efac; }
+  .event-tag.metadata { background: #1f365f; color: #bfdbfe; }
+  .event-tag.meta_engine { background: #3f2f12; color: #fdba74; }
+  .event-tag.uploader { background: #1a4035; color: #99f6e4; }
+  .event-tag.dashboard_ui { background: #382258; color: #ddd6fe; }
+  .event-tag.unknown { background: #273750; color: #cbd5e1; }
+
+  .placeholder {
     border: 1px dashed var(--line-soft);
     border-radius: 8px;
     background: #0e1a2f;
+    color: var(--muted);
+    font-size: 12px;
     padding: 10px;
   }
 
-  @media (max-width: 1420px) {
-    .toolbar {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+  @media (max-width: 1520px) {
+    .process-grid {
+      grid-template-columns: 1fr;
     }
 
-    .stats {
+    .journey {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .main-grid {
+    .kpi-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .workspace {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .span-3 {
       grid-column: span 2;
     }
-  }
-
-  @media (max-width: 900px) {
-    .topbar {
-      grid-template-columns: 1fr;
-      align-items: flex-start;
-    }
 
     .toolbar {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 980px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-status {
+      justify-content: flex-start;
+    }
+
+    .demo-lanes {
+      grid-template-columns: 1fr;
+    }
+
+    .journey {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .stats {
+    .kpi-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .main-grid {
+    .workspace {
       grid-template-columns: 1fr;
     }
 
@@ -591,162 +915,300 @@
     .span-3 {
       grid-column: span 1;
     }
+
+    .chart-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .pulse-panel .chart-grid {
+      grid-auto-rows: minmax(220px, 220px);
+    }
+
+    .pulse-panel .chart-box {
+      min-height: 220px;
+      height: 220px;
+      max-height: 220px;
+    }
+
+    .toolbar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .actions {
+      grid-template-columns: 1fr;
+    }
+
+    .flow-row {
+      grid-template-columns: 1fr;
+    }
+
+    .flow-node,
+    .flow-arrow {
+      grid-column: span 1;
+    }
+
+    .flow-arrow {
+      transform: rotate(90deg);
+    }
   }
 </style>
 </head>
 <body>
-<div class="page">
-  <header class="topbar">
-    <div class="title-wrap">
-      <h1>FRACTAL Live Control Deck</h1>
-      <p>Operational telemetry for adaptive storage, dedup, integrity, and playback switching.</p>
+<div class="shell">
+  <header class="hero">
+    <div>
+      <h1>FRACTAL Mission Deck</h1>
+      <p>Visual control room for local preview, distributed upload, adaptive playback, and telemetry-driven troubleshooting.</p>
     </div>
-    <div class="status">
-      <span class="dot" id="conn-dot"></span>
-      <span id="conn-label">Connecting...</span>
-      <span id="event-count">0 events</span>
-      <span id="buffer-count">0 buffered</span>
-      <span id="event-rate">0/s</span>
+    <div class="hero-status">
+      <span class="pill live-pill"><span id="conn-dot" class="dot"></span><span id="conn-label">Connecting</span></span>
+      <span class="pill" id="stream-count">0 events</span>
+      <span class="pill" id="stream-buffered">0 buffered</span>
+      <span class="pill" id="event-rate-pill">0/s</span>
+      <span class="pill" id="phase-pill">phase: idle</span>
     </div>
   </header>
 
-  <section class="toolbar">
-    <div class="tool-card">
-      <span class="tool-label">Stream Control</span>
-      <button id="pause-btn" type="button">Pause Stream</button>
-      <div class="tool-inline"><span id="pause-state">Live updates enabled</span></div>
+  <section class="board">
+    <div class="board-header">
+      <div class="board-title">End-to-End Process Visualization</div>
+      <div class="mono" id="pipeline-phase-label" style="color:#bcd9ff;font-size:11px">idle</div>
     </div>
+    <div class="board-body process-grid">
+      <div class="journey-wrap">
+        <div id="pipeline-steps" class="journey"></div>
+        <div class="progress-track"><div id="pipeline-progress" class="progress-fill"></div></div>
+        <div class="phase-meta">
+          <span id="pipeline-caption">Select a local file to begin.</span>
+          <span id="pipeline-progress-label">0%</span>
+        </div>
+      </div>
 
-    <div class="tool-card">
-      <span class="tool-label">Component Filter</span>
-      <select id="component-filter">
-        <option value="all">All components</option>
-        <option value="edge">Edge</option>
-        <option value="client">Client</option>
-        <option value="metadata">Metadata</option>
-        <option value="meta_engine">Meta Engine</option>
-        <option value="uploader">Uploader</option>
-      </select>
-      <div class="tool-inline">Focus event log by source</div>
-    </div>
+      <div class="flow-map">
+        <div class="flow-row">
+          <div id="flow-browser_local" class="flow-node idle">
+            <div class="n-title">Local Browser</div>
+            <div class="n-status">preview lane</div>
+          </div>
+          <div class="flow-arrow">-></div>
+          <div id="flow-dashboard_ui" class="flow-node idle">
+            <div class="n-title">Dashboard API</div>
+            <div class="n-status">demo endpoints</div>
+          </div>
+          <div class="flow-arrow">-></div>
+          <div id="flow-uploader" class="flow-node idle">
+            <div class="n-title">Uploader</div>
+            <div class="n-status">encode + dedup</div>
+          </div>
+          <div class="flow-arrow">-></div>
+          <div id="flow-metadata" class="flow-node idle">
+            <div class="n-title">Metadata</div>
+            <div class="n-status">manifest + shard map</div>
+          </div>
+          <div class="flow-arrow">-></div>
+          <div id="flow-edge" class="flow-node idle">
+            <div class="n-title">Edge Cluster</div>
+            <div class="n-status">shards + etag</div>
+          </div>
+          <div class="flow-arrow">-></div>
+          <div id="flow-client" class="flow-node idle">
+            <div class="n-title">Client Playback</div>
+            <div class="n-status">tier switching</div>
+          </div>
+        </div>
 
-    <div class="tool-card">
-      <span class="tool-label">Search Events</span>
-      <input id="search-input" type="text" placeholder="event, chunk, node, tier...">
-      <div class="tool-inline">Filters current log rows in real time</div>
-    </div>
-
-    <div class="tool-card">
-      <span class="tool-label">Log Depth</span>
-      <input id="log-limit" type="range" min="30" max="300" step="10" value="140">
-      <div class="tool-inline"><span id="log-limit-label">140 rows</span></div>
-    </div>
-
-    <div class="tool-card">
-      <span class="tool-label">Autoscroll</span>
-      <label class="tool-inline" for="auto-scroll-check">
-        <input id="auto-scroll-check" type="checkbox" checked>
-        Keep newest rows visible
-      </label>
-      <button id="clear-log-btn" type="button">Clear Event Log</button>
-    </div>
-
-    <div class="tool-card">
-      <span class="tool-label">Format Mix</span>
-      <div class="chart-wrap" style="height:88px">
-        <canvas id="format-chart"></canvas>
+        <div class="timeline-box" id="process-timeline">
+          <div class="placeholder">Process timeline will populate as actions run.</div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="stats">
-    <article class="stat"><div class="label">Chunks Registered</div><div class="value" id="s-chunks">0</div></article>
-    <article class="stat"><div class="label">Total Morphs</div><div class="value" id="s-morphs">0</div></article>
-    <article class="stat"><div class="label">Dedup Hits</div><div class="value" id="s-dedup">0</div></article>
-    <article class="stat"><div class="label">ETag 304 Hits</div><div class="value" id="s-etag">0</div></article>
-    <article class="stat"><div class="label">RS Verify Fails</div><div class="value" id="s-rs-fails">0</div></article>
-    <article class="stat"><div class="label">Integrity Fails</div><div class="value" id="s-int-fails">0</div></article>
-    <article class="stat"><div class="label">Tier Switches</div><div class="value" id="s-tier-sw">0</div></article>
-    <article class="stat"><div class="label">Edge Nodes</div><div class="value" id="s-nodes">0</div></article>
+  <section class="demo-lanes">
+    <article class="lane">
+      <div class="lane-header">
+        <div class="lane-title">Local Preview Lane</div>
+        <span class="lane-badge local">Local Only</span>
+      </div>
+      <div class="lane-body">
+        <div class="lane-note local">
+          This lane never leaves your browser. Use it for source validation only.
+        </div>
+
+        <div class="field">
+          <label for="local-file-input">Choose Source Video</label>
+          <input id="local-file-input" type="file" accept="video/*">
+        </div>
+
+        <div class="preview-wrap">
+          <video id="local-preview-video" class="preview-player" controls preload="metadata"></video>
+        </div>
+
+        <div class="meta-list" id="local-file-meta">
+          <div>file: -</div>
+          <div>size: -</div>
+          <div>duration: -</div>
+          <div>resolution: -</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="lane">
+      <div class="lane-header">
+        <div class="lane-title">Distributed Playback Lane</div>
+        <span class="lane-badge network">FRACTAL Network</span>
+      </div>
+      <div class="lane-body">
+        <div class="lane-note network">
+          This lane executes distributed upload, registration, and adaptive playback across FRACTAL services.
+        </div>
+
+        <div class="field">
+          <label for="network-video-id">Video ID</label>
+          <input id="network-video-id" type="text" placeholder="auto-generated-from-local-file">
+        </div>
+
+        <div class="field">
+          <label for="network-metadata-url">Metadata URL Override (Optional)</label>
+          <input id="network-metadata-url" type="text" placeholder="default: dashboard-configured metadata URL">
+        </div>
+
+        <div class="actions">
+          <button id="upload-btn" class="btn btn-upload" type="button">Upload Into FRACTAL</button>
+          <button id="playback-btn" class="btn btn-play" type="button" disabled>Run Adaptive Playback</button>
+        </div>
+
+        <div id="network-status" class="status-box">Upload and playback controls are idle.</div>
+        <div id="network-metrics" class="meta-list"></div>
+
+        <div class="dx-box">
+          <div class="dx-title">Developer Quick Commands</div>
+          <div class="cmd-row">
+            <code id="dx-upload-cmd">curl -X POST -F "file=@/path/video.mp4" -F "video_id=demo" http://localhost:9000/demo/upload</code>
+            <button id="copy-upload-cmd" class="cmd-copy" type="button">Copy</button>
+          </div>
+          <div class="cmd-row">
+            <code id="dx-playback-cmd">curl -X POST -H "Content-Type: application/json" -d '{"video_id":"demo"}' http://localhost:9000/demo/playback</code>
+            <button id="copy-playback-cmd" class="cmd-copy" type="button">Copy</button>
+          </div>
+        </div>
+      </div>
+    </article>
   </section>
 
-  <main class="main-grid">
-    <section class="card">
-      <div class="card-header">Node Health</div>
-      <div class="card-body"><div class="node-grid" id="node-grid"><div class="placeholder">Waiting for edge node updates.</div></div></div>
-    </section>
+  <section class="kpi-grid">
+    <article class="kpi"><div class="name">Chunks Registered</div><div class="value" id="kpi-chunks">0</div><div class="sub">global</div></article>
+    <article class="kpi"><div class="name">Dedup Hits</div><div class="value" id="kpi-dedup">0</div><div class="sub">global</div></article>
+    <article class="kpi"><div class="name">ETag 304 Hits</div><div class="value" id="kpi-etag">0</div><div class="sub">global</div></article>
+    <article class="kpi"><div class="name">Tier Switches</div><div class="value" id="kpi-tier-switches">0</div><div class="sub">global</div></article>
+    <article class="kpi"><div class="name">Upload Chunks</div><div class="value" id="kpi-session-upload-chunks">0</div><div class="sub">current session</div></article>
+    <article class="kpi"><div class="name">Session Dedup</div><div class="value" id="kpi-session-dedup">0</div><div class="sub">current session</div></article>
+    <article class="kpi"><div class="name">Playback Chunks</div><div class="value" id="kpi-session-play-chunks">0</div><div class="sub">current session</div></article>
+    <article class="kpi"><div class="name">Event Rate</div><div class="value" id="kpi-event-rate">0/s</div><div class="sub" id="kpi-session-timing">upload=- playback=-</div></article>
+  </section>
 
-    <section class="card">
-      <div class="card-header">Bandit Win Rates</div>
-      <div class="card-body"><div class="bandit-list" id="bandit-list"><div class="placeholder">Bandit data appears when client fetch telemetry arrives.</div></div></div>
-    </section>
-
-    <section class="card">
-      <div class="card-header">Advantage Lens</div>
-      <div class="card-body">
-        <div class="adv-grid">
-          <div class="adv-row">
-            <div class="meta"><span class="name">Dedup Efficiency</span><span class="val" id="adv-dedup-val">0.0%</span></div>
-            <div class="bar"><span id="adv-dedup-bar"></span></div>
-          </div>
-          <div class="adv-row">
-            <div class="meta"><span class="name">ETag Cache Gain</span><span class="val" id="adv-etag-val">0.0%</span></div>
-            <div class="bar"><span id="adv-etag-bar"></span></div>
-          </div>
-          <div class="adv-row">
-            <div class="meta"><span class="name">Integrity Stability</span><span class="val" id="adv-safe-val">100.0%</span></div>
-            <div class="bar"><span id="adv-safe-bar"></span></div>
-          </div>
+  <main class="workspace">
+    <section class="panel span-2 pulse-panel">
+      <div class="panel-head">Throughput and Event Pulse</div>
+      <div class="panel-body chart-grid">
+        <div class="chart-box">
+          <div class="chart-title">Client Throughput (EWMA Mbps)</div>
+          <canvas id="throughput-chart"></canvas>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title">Events per Second</div>
+          <canvas id="event-rate-chart"></canvas>
         </div>
       </div>
     </section>
 
-    <section class="card span-2">
-      <div class="card-header">Client Throughput (EWMA Mbps)</div>
-      <div class="card-body chart-wrap"><canvas id="throughput-chart"></canvas></div>
-    </section>
-
-    <section class="card">
-      <div class="card-header">Event Rate (events/sec)</div>
-      <div class="card-body chart-wrap"><canvas id="event-rate-chart"></canvas></div>
-    </section>
-
-    <section class="card">
-      <div class="card-header">Active Clients</div>
-      <div class="card-body"><div class="client-grid" id="client-grid"><div class="placeholder">No active client telemetry yet.</div></div></div>
-    </section>
-
-    <section class="card">
-      <div class="card-header">Chunk Heat Map</div>
-      <div class="card-body"><div class="heat-grid" id="heat-grid"><div class="placeholder">Chunk heat appears as the observer posts updates.</div></div></div>
-    </section>
-
-    <section class="card">
-      <div class="card-header">Chunk Inspector</div>
-      <div class="card-body"><div class="inspector" id="chunk-inspector"><div class="placeholder">Select a chunk cell from the heat map to inspect details.</div></div></div>
-    </section>
-
-    <section class="card">
-      <div class="card-header">Saga Transition Timeline</div>
-      <div class="card-body"><div class="saga-list" id="saga-list"><div class="placeholder">Morph transitions will be listed here.</div></div></div>
-    </section>
-
-    <section class="card span-3">
-      <div class="card-header">
-        <span>Live Event Log</span>
-        <span class="muted" id="log-filter-label">all components</span>
+    <section class="panel">
+      <div class="panel-head">Storage Format Mix</div>
+      <div class="panel-body" style="height:264px">
+        <canvas id="format-chart"></canvas>
       </div>
-      <div class="card-body"><div class="event-log" id="event-log"><div class="placeholder">Waiting for events...</div></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">Edge Lattice</div>
+      <div class="panel-body"><div id="node-grid" class="node-grid"><div class="placeholder">Waiting for edge telemetry.</div></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">Active Clients</div>
+      <div class="panel-body"><div id="client-grid" class="client-grid"><div class="placeholder">Playback clients appear here.</div></div></div>
+    </section>
+
+    <section class="panel span-3">
+      <div class="panel-head">
+        <span>Live Event Stream</span>
+        <span id="log-filter-label" class="mono" style="font-size:11px;color:#9cb6d8">all components</span>
+      </div>
+      <div class="panel-body">
+        <div class="toolbar">
+          <div class="tool">
+            <div class="label">Stream Control</div>
+            <button id="pause-stream-btn" type="button">Pause Stream</button>
+            <div class="tool-inline" id="pause-stream-label">live updates enabled</div>
+          </div>
+          <div class="tool">
+            <div class="label">Component</div>
+            <select id="component-filter">
+              <option value="all">All components</option>
+              <option value="dashboard_ui">Dashboard UI</option>
+              <option value="uploader">Uploader</option>
+              <option value="metadata">Metadata</option>
+              <option value="edge">Edge</option>
+              <option value="client">Client</option>
+              <option value="meta_engine">Meta Engine</option>
+            </select>
+            <div class="tool-inline">source filter</div>
+          </div>
+          <div class="tool">
+            <div class="label">Search</div>
+            <input id="event-search" type="text" placeholder="event, chunk, tier, node...">
+            <div class="tool-inline">free text</div>
+          </div>
+          <div class="tool">
+            <div class="label">Log Depth</div>
+            <input id="log-limit" type="range" min="40" max="400" step="10" value="180">
+            <div class="tool-inline"><span id="log-limit-label">180 rows</span></div>
+          </div>
+          <div class="tool">
+            <div class="label">Auto Scroll</div>
+            <label class="tool-inline" for="auto-scroll-check">
+              <input id="auto-scroll-check" type="checkbox" checked>
+              newest first
+            </label>
+            <button id="clear-log-btn" type="button">Clear Log</button>
+          </div>
+          <div class="tool" style="grid-column: span 2;">
+            <div class="label">Process Hint</div>
+            <div class="tool-inline" id="stream-hint">Use Dashboard UI filter to follow upload and playback stages only.</div>
+          </div>
+        </div>
+
+        <div id="event-log" class="event-log"><div class="placeholder">Waiting for events...</div></div>
+      </div>
     </section>
   </main>
 </div>
 
 <script>
+const PIPELINE_STEPS = [
+  { id: "select", title: "Select Local File", desc: "Choose local source video" },
+  { id: "preview", title: "Preview Locally", desc: "Browser-only validation lane" },
+  { id: "upload", title: "Upload Request", desc: "Dashboard receives file" },
+  { id: "encode", title: "Encode + Fingerprint", desc: "Uploader builds tiers + signatures" },
+  { id: "register", title: "Shard + Manifest Register", desc: "Metadata and edge registration" },
+  { id: "playback", title: "Distributed Playback", desc: "Adaptive client retrieval" },
+  { id: "complete", title: "Session Complete", desc: "Metrics and timeline review" },
+];
+
 const state = {
   nodes: {},
   clients: {},
   chunks: {},
-  sagas: [],
   stats: {
     total_morphs: 0,
     dedup_hits: 0,
@@ -756,10 +1218,24 @@ const state = {
     tier_switches: 0,
     total_chunks_registered: 0,
   },
+  demoFlow: {
+    phase: "idle",
+    video_id: "",
+    source_name: "",
+    source_bytes: 0,
+    metadata_url: "",
+    upload_seconds: null,
+    playback_seconds: null,
+    upload_chunks_seen: 0,
+    playback_chunks_seen: 0,
+    dedup_hits_seen: 0,
+    last_error: "",
+    updated_at: "",
+  },
   events: [],
-  eventCount: 0,
+  processTimeline: [],
   eventTimes: [],
-  selectedChunkId: "",
+  eventCount: 0,
 };
 
 const ui = {
@@ -767,7 +1243,7 @@ const ui = {
   autoScroll: true,
   component: "all",
   query: "",
-  logLimit: 140,
+  logLimit: 180,
 };
 
 const runtime = {
@@ -775,41 +1251,651 @@ const runtime = {
   reconnectTimer: null,
 };
 
-const MAX_EVENTS = 400;
-const MAX_SAGAS = 120;
-const MAX_TP_POINTS = 80;
-const EVENT_RATE_POINTS = 60;
+const localPreview = {
+  file: null,
+  previewUrl: "",
+};
+
+const control = {
+  busy: false,
+  uploadedVideoId: "",
+};
+
+const session = {
+  active: false,
+  baselineStats: null,
+  baselinePlayed: 0,
+  uploadSeconds: null,
+  playbackSeconds: null,
+};
+
+const componentPulse = {
+  browser_local: 0,
+  dashboard_ui: 0,
+  uploader: 0,
+  metadata: 0,
+  edge: 0,
+  client: 0,
+};
+
+const pipelineState = Object.fromEntries(PIPELINE_STEPS.map((step) => [step.id, "pending"]));
 
 const throughputHistory = {};
-const banditState = {};
-const CLIENT_COLORS = ["#60a5fa", "#34d399", "#f59e0b", "#fb7185", "#22d3ee", "#f472b6"];
 const clientColors = {};
-let colorIdx = 0;
+const CLIENT_PALETTE = ["#60a5fa", "#34d399", "#f59e0b", "#fb7185", "#22d3ee", "#fca5a5"];
+let colorCursor = 0;
+
+const MAX_EVENTS = 600;
+const MAX_TIMELINE = 80;
+const MAX_TP_POINTS = 100;
+const RATE_POINTS = 60;
 
 function safeNum(v, fallback = 0) {
   const n = Number(v);
   return Number.isFinite(n) ? n : fallback;
 }
 
-function shortURL(url = "") {
+function clip(text, n) {
+  const raw = String(text || "");
+  return raw.length > n ? `${raw.slice(0, n)}...` : raw;
+}
+
+function shortUrl(url = "") {
   return String(url).replace(/^https?:\/\//, "").replace(/:\d+$/, "");
 }
 
-function clip(text, n) {
-  const s = String(text || "");
-  return s.length > n ? s.slice(0, n) + "..." : s;
+function formatBytes(bytes) {
+  const value = safeNum(bytes);
+  if (value <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  const idx = Math.min(units.length - 1, Math.floor(Math.log(value) / Math.log(1024)));
+  const scaled = value / (1024 ** idx);
+  return `${scaled.toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
 }
 
-function getClientColor(id) {
-  if (!clientColors[id]) {
-    clientColors[id] = CLIENT_COLORS[colorIdx % CLIENT_COLORS.length];
-    colorIdx += 1;
+function nowTimeLabel() {
+  return new Date().toLocaleTimeString();
+}
+
+function getClientColor(clientId) {
+  if (!clientColors[clientId]) {
+    clientColors[clientId] = CLIENT_PALETTE[colorCursor % CLIENT_PALETTE.length];
+    colorCursor += 1;
   }
-  return clientColors[id];
+  return clientColors[clientId];
 }
 
-const tpCtx = document.getElementById("throughput-chart").getContext("2d");
-const throughputChart = new Chart(tpCtx, {
+function setConnectionStatus(live, text) {
+  const dot = document.getElementById("conn-dot");
+  dot.classList.toggle("live", Boolean(live));
+  document.getElementById("conn-label").textContent = text;
+}
+
+function touchComponent(name) {
+  if (!Object.hasOwn(componentPulse, name)) {
+    return;
+  }
+  componentPulse[name] = Date.now();
+  renderFlowMap();
+}
+
+function renderFlowMap() {
+  const now = Date.now();
+  for (const [name, ts] of Object.entries(componentPulse)) {
+    const node = document.getElementById(`flow-${name}`);
+    if (!node) {
+      continue;
+    }
+    const isActive = now - safeNum(ts) < 6500;
+    node.classList.toggle("active", isActive);
+    node.classList.toggle("idle", !isActive);
+    const status = node.querySelector(".n-status");
+    if (status) {
+      status.textContent = isActive ? `active @ ${nowTimeLabel()}` : "waiting";
+    }
+  }
+}
+
+function setStreamHint(message) {
+  const el = document.getElementById("stream-hint");
+  if (el) {
+    el.textContent = message;
+  }
+}
+
+function addTimeline(message, tone = "") {
+  state.processTimeline.unshift({
+    time: nowTimeLabel(),
+    message,
+    tone,
+  });
+  if (state.processTimeline.length > MAX_TIMELINE) {
+    state.processTimeline.length = MAX_TIMELINE;
+  }
+  renderTimeline();
+}
+
+function renderTimeline() {
+  const el = document.getElementById("process-timeline");
+  if (!state.processTimeline.length) {
+    el.innerHTML = '<div class="placeholder">Process timeline will populate as actions run.</div>';
+    return;
+  }
+
+  el.innerHTML = state.processTimeline.slice(0, 26).map((item) => {
+    const toneCls = item.tone ? ` ${item.tone}` : "";
+    return `
+      <div class="timeline-item${toneCls}">
+        <div class="t-time">${item.time}</div>
+        <div>${item.message}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function setPipelineStatus(next) {
+  for (const step of PIPELINE_STEPS) {
+    pipelineState[step.id] = next[step.id] || "pending";
+  }
+  renderPipeline();
+}
+
+function applyPipelinePhase(phase, detail = "") {
+  const statuses = {
+    select: "pending",
+    preview: "pending",
+    upload: "pending",
+    encode: "pending",
+    register: "pending",
+    playback: "pending",
+    complete: "pending",
+  };
+
+  let caption = "Select a local file to begin.";
+
+  if (phase === "idle") {
+    statuses.select = "active";
+    caption = "Choose a local video to start a new mission.";
+    setStreamHint("Start in Local Preview Lane, then switch to Distributed Playback Lane when ready.");
+  } else if (phase === "local_ready") {
+    statuses.select = "done";
+    statuses.preview = "done";
+    statuses.upload = "active";
+    caption = "Local preview ready. Upload into FRACTAL to continue.";
+    setStreamHint("Use Dashboard UI or uploader filter to watch upload stages.");
+  } else if (phase === "upload_requested") {
+    statuses.select = "done";
+    statuses.preview = "done";
+    statuses.upload = "active";
+    caption = "Upload requested. Preparing transfer into uploader pipeline.";
+    setStreamHint("Focus on dashboard_ui and uploader components for request and staging events.");
+  } else if (phase === "uploading" || phase === "upload_staged") {
+    statuses.select = "done";
+    statuses.preview = "done";
+    statuses.upload = "done";
+    statuses.encode = "active";
+    caption = "Uploader is encoding tiers, fingerprinting, and pushing shard writes.";
+    setStreamHint("Watch uploader, metadata, and edge components to see encode/register flow in real time.");
+  } else if (phase === "uploaded") {
+    statuses.select = "done";
+    statuses.preview = "done";
+    statuses.upload = "done";
+    statuses.encode = "done";
+    statuses.register = "done";
+    statuses.playback = "active";
+    caption = "Upload complete. Run distributed playback to validate adaptive path.";
+    setStreamHint("Switch to client component focus to observe adaptive playback and tier switching.");
+  } else if (phase === "playing") {
+    statuses.select = "done";
+    statuses.preview = "done";
+    statuses.upload = "done";
+    statuses.encode = "done";
+    statuses.register = "done";
+    statuses.playback = "active";
+    caption = "Adaptive client playback in progress across edge cluster.";
+    setStreamHint("Track client throughput, edge fetches, and tier_switch events for playback behavior.");
+  } else if (phase === "playback_completed") {
+    statuses.select = "done";
+    statuses.preview = "done";
+    statuses.upload = "done";
+    statuses.encode = "done";
+    statuses.register = "done";
+    statuses.playback = "done";
+    statuses.complete = "done";
+    caption = "Session complete. Review KPI deltas and timeline for quick validation.";
+    setStreamHint("Session done. Compare session KPI deltas with global metrics for a quick health check.");
+  } else if (phase === "upload_failed") {
+    statuses.select = "done";
+    statuses.preview = "done";
+    statuses.upload = "error";
+    caption = `Upload failed${detail ? `: ${detail}` : ""}`;
+    setStreamHint("Inspect dashboard_ui and uploader events near the failure timestamp for root cause.");
+  } else if (phase === "playback_failed") {
+    statuses.select = "done";
+    statuses.preview = "done";
+    statuses.upload = "done";
+    statuses.encode = "done";
+    statuses.register = "done";
+    statuses.playback = "error";
+    caption = `Playback failed${detail ? `: ${detail}` : ""}`;
+    setStreamHint("Inspect client, metadata, and edge events around playback failure for diagnostics.");
+  }
+
+  setPipelineStatus(statuses);
+  document.getElementById("pipeline-phase-label").textContent = phase;
+  document.getElementById("phase-pill").textContent = `phase: ${phase}`;
+  document.getElementById("pipeline-caption").textContent = caption;
+}
+
+function renderPipeline() {
+  const el = document.getElementById("pipeline-steps");
+  el.innerHTML = PIPELINE_STEPS.map((step, idx) => {
+    const status = pipelineState[step.id] || "pending";
+    return `
+      <article class="journey-step ${status}">
+        <div class="num">${idx + 1}</div>
+        <div class="name">${step.title}</div>
+        <div class="desc">${step.desc}</div>
+      </article>
+    `;
+  }).join("");
+
+  const doneCount = Object.values(pipelineState).filter((v) => v === "done").length;
+  const activeCount = Object.values(pipelineState).filter((v) => v === "active").length;
+  const pct = Math.max(0, Math.min(100, ((doneCount + activeCount * 0.55) / PIPELINE_STEPS.length) * 100));
+  document.getElementById("pipeline-progress").style.width = `${pct.toFixed(1)}%`;
+  document.getElementById("pipeline-progress-label").textContent = `${pct.toFixed(0)}%`;
+}
+
+function totalPlayedChunks() {
+  return Object.values(state.clients).reduce((sum, client) => sum + safeNum(client.chunks_played), 0);
+}
+
+function updateEventCounters() {
+  document.getElementById("stream-count").textContent = `${state.eventCount} events`;
+  document.getElementById("stream-buffered").textContent = `${runtime.pendingEvents.length} buffered`;
+}
+
+function setNetworkStatus(message, tone = "") {
+  const el = document.getElementById("network-status");
+  el.classList.remove("ok", "warn", "bad");
+  if (tone) {
+    el.classList.add(tone);
+  }
+  el.textContent = message;
+}
+
+function setNetworkMetrics(lines) {
+  const el = document.getElementById("network-metrics");
+  el.innerHTML = Array.isArray(lines) && lines.length
+    ? lines.map((line) => `<div>${line}</div>`).join("")
+    : "";
+}
+
+function sanitizeVideoId(raw) {
+  return String(raw || "")
+    .trim()
+    .replace(/[^A-Za-z0-9._-]+/g, "-")
+    .replace(/^[-_.]+|[-_.]+$/g, "")
+    .slice(0, 120);
+}
+
+function defaultVideoIdFromFilename(name) {
+  const stem = sanitizeVideoId(String(name || "").replace(/\.[^.]+$/, "")) || "ui-demo";
+  const stamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
+  return `${stem}-${stamp}`;
+}
+
+function updateDxCommands() {
+  const videoId = sanitizeVideoId(document.getElementById("network-video-id").value) || "demo-video";
+  const uploadCmd = `curl -X POST -F "file=@/path/video.mp4" -F "video_id=${videoId}" http://localhost:9000/demo/upload`;
+  const playbackCmd = `curl -X POST -H "Content-Type: application/json" -d '{"video_id":"${videoId}"}' http://localhost:9000/demo/playback`;
+  document.getElementById("dx-upload-cmd").textContent = uploadCmd;
+  document.getElementById("dx-playback-cmd").textContent = playbackCmd;
+}
+
+function copyCommand(text) {
+  if (!navigator.clipboard) {
+    return;
+  }
+  navigator.clipboard.writeText(text).catch(() => undefined);
+}
+
+function updateActionButtons() {
+  const videoId = sanitizeVideoId(document.getElementById("network-video-id").value);
+  const uploadBtn = document.getElementById("upload-btn");
+  const playbackBtn = document.getElementById("playback-btn");
+  uploadBtn.disabled = control.busy || !localPreview.file;
+  playbackBtn.disabled = control.busy || !(control.uploadedVideoId || videoId);
+}
+
+function resetLocalPreview() {
+  if (localPreview.previewUrl) {
+    URL.revokeObjectURL(localPreview.previewUrl);
+  }
+  localPreview.previewUrl = "";
+}
+
+function updateLocalMeta(overrides = {}) {
+  const meta = {
+    file: localPreview.file ? localPreview.file.name : "-",
+    size: localPreview.file ? formatBytes(localPreview.file.size) : "-",
+    duration: "-",
+    resolution: "-",
+    ...overrides,
+  };
+
+  document.getElementById("local-file-meta").innerHTML = `
+    <div>file: ${meta.file}</div>
+    <div>size: ${meta.size}</div>
+    <div>duration: ${meta.duration}</div>
+    <div>resolution: ${meta.resolution}</div>
+  `;
+}
+
+async function parseErrorMessage(response) {
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+
+  if (payload && typeof payload === "object") {
+    if (payload.detail && typeof payload.detail === "object") {
+      const detailObj = payload.detail;
+      return detailObj.detail || detailObj.error || JSON.stringify(detailObj);
+    }
+    if (typeof payload.detail === "string") {
+      return payload.detail;
+    }
+    if (typeof payload.error === "string") {
+      return payload.error;
+    }
+  }
+
+  return `request failed (${response.status})`;
+}
+
+function ensureSessionBaseline() {
+  if (session.active) {
+    return;
+  }
+  session.active = true;
+  session.baselineStats = {
+    ...state.stats,
+  };
+  session.baselinePlayed = totalPlayedChunks();
+}
+
+function handleDemoFlowState(flow) {
+  if (!flow || typeof flow !== "object") {
+    return;
+  }
+  state.demoFlow = {
+    ...state.demoFlow,
+    ...flow,
+  };
+
+  if (flow.video_id) {
+    control.uploadedVideoId = String(flow.video_id);
+    const videoIdInput = document.getElementById("network-video-id");
+    if (!sanitizeVideoId(videoIdInput.value)) {
+      videoIdInput.value = control.uploadedVideoId;
+    }
+  }
+
+  const phase = String(state.demoFlow.phase || "idle");
+  applyPipelinePhase(phase, String(state.demoFlow.last_error || ""));
+
+  if (phase === "uploaded") {
+    setNetworkStatus(`Upload complete for ${state.demoFlow.video_id || control.uploadedVideoId}.`, "ok");
+  } else if (phase === "playing") {
+    setNetworkStatus(`Distributed playback running for ${state.demoFlow.video_id || control.uploadedVideoId}...`, "warn");
+  } else if (phase === "playback_completed") {
+    setNetworkStatus(`Playback completed for ${state.demoFlow.video_id || control.uploadedVideoId}.`, "ok");
+  } else if (phase === "upload_failed" || phase === "playback_failed") {
+    setNetworkStatus(`Process failed: ${state.demoFlow.last_error || "unknown error"}`, "bad");
+  }
+
+  const metrics = [];
+  if (state.demoFlow.source_name) {
+    metrics.push(`source=${state.demoFlow.source_name} (${formatBytes(state.demoFlow.source_bytes)})`);
+  }
+  metrics.push(`upload_chunks=${safeNum(state.demoFlow.upload_chunks_seen)} dedup_hits=${safeNum(state.demoFlow.dedup_hits_seen)}`);
+  metrics.push(`playback_chunks=${safeNum(state.demoFlow.playback_chunks_seen)} metadata=${state.demoFlow.metadata_url || "default"}`);
+  if (state.demoFlow.upload_seconds != null) {
+    metrics.push(`upload_seconds=${safeNum(state.demoFlow.upload_seconds).toFixed(3)}`);
+    session.uploadSeconds = safeNum(state.demoFlow.upload_seconds);
+  }
+  if (state.demoFlow.playback_seconds != null) {
+    metrics.push(`playback_seconds=${safeNum(state.demoFlow.playback_seconds).toFixed(3)}`);
+    session.playbackSeconds = safeNum(state.demoFlow.playback_seconds);
+  }
+  setNetworkMetrics(metrics);
+}
+
+async function runUpload() {
+  if (!localPreview.file || control.busy) {
+    return;
+  }
+
+  ensureSessionBaseline();
+
+  const videoIdInput = document.getElementById("network-video-id");
+  const metadataInput = document.getElementById("network-metadata-url");
+  let videoId = sanitizeVideoId(videoIdInput.value);
+  if (!videoId) {
+    videoId = defaultVideoIdFromFilename(localPreview.file.name);
+    videoIdInput.value = videoId;
+  }
+
+  const metadataUrl = String(metadataInput.value || "").trim();
+  const payload = new FormData();
+  payload.append("file", localPreview.file, localPreview.file.name);
+  payload.append("video_id", videoId);
+  if (metadataUrl) {
+    payload.append("metadata_url", metadataUrl);
+  }
+
+  control.busy = true;
+  updateActionButtons();
+  touchComponent("dashboard_ui");
+  applyPipelinePhase("upload_requested");
+  addTimeline(`Upload requested for ${videoId}`, "warn");
+  setNetworkStatus(`Uploading ${localPreview.file.name} as ${videoId}...`, "warn");
+
+  try {
+    const response = await fetch("/demo/upload", {
+      method: "POST",
+      body: payload,
+    });
+
+    if (!response.ok) {
+      throw new Error(await parseErrorMessage(response));
+    }
+
+    const result = await response.json();
+    control.uploadedVideoId = result.video_id || videoId;
+    videoIdInput.value = control.uploadedVideoId;
+    if (result.dashboard_stats && typeof result.dashboard_stats === "object") {
+      state.stats = { ...state.stats, ...result.dashboard_stats };
+    }
+    if (result.demo_flow && typeof result.demo_flow === "object") {
+      handleDemoFlowState(result.demo_flow);
+    } else {
+      applyPipelinePhase("uploaded");
+    }
+
+    session.uploadSeconds = safeNum(result.upload_seconds);
+    addTimeline(`Upload completed for ${control.uploadedVideoId}`, "ok");
+    setNetworkStatus(`Upload complete. ${control.uploadedVideoId} is ready for distributed playback.`, "ok");
+    setNetworkMetrics([
+      `source=${result.source_name || localPreview.file.name} size=${formatBytes(result.source_bytes)}`,
+      `upload_seconds=${safeNum(result.upload_seconds).toFixed(3)} chunks_delta=${safeNum(result.stats_delta?.chunks_registered)}`,
+      `dedup_delta=${safeNum(result.stats_delta?.dedup_hits)} metadata=${result.metadata_url || "default"}`,
+    ]);
+    updateKpis();
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    applyPipelinePhase("upload_failed", detail);
+    addTimeline(`Upload failed: ${detail}`, "bad");
+    setNetworkStatus(`Upload failed: ${detail}`, "bad");
+  } finally {
+    control.busy = false;
+    updateActionButtons();
+    updateDxCommands();
+  }
+}
+
+async function runPlayback() {
+  if (control.busy) {
+    return;
+  }
+
+  ensureSessionBaseline();
+
+  const videoIdInput = document.getElementById("network-video-id");
+  const metadataInput = document.getElementById("network-metadata-url");
+  const resolvedVideoId = control.uploadedVideoId || sanitizeVideoId(videoIdInput.value);
+
+  if (!resolvedVideoId) {
+    setNetworkStatus("Set a valid video ID before starting distributed playback.", "warn");
+    return;
+  }
+
+  control.busy = true;
+  updateActionButtons();
+  touchComponent("dashboard_ui");
+  applyPipelinePhase("playing");
+  addTimeline(`Playback started for ${resolvedVideoId}`, "warn");
+  setNetworkStatus(`Distributed playback running for ${resolvedVideoId}...`, "warn");
+
+  try {
+    const response = await fetch("/demo/playback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        video_id: resolvedVideoId,
+        metadata_url: String(metadataInput.value || "").trim() || null,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(await parseErrorMessage(response));
+    }
+
+    const result = await response.json();
+    if (result.dashboard_stats && typeof result.dashboard_stats === "object") {
+      state.stats = { ...state.stats, ...result.dashboard_stats };
+    }
+    if (result.demo_flow && typeof result.demo_flow === "object") {
+      handleDemoFlowState(result.demo_flow);
+    } else {
+      applyPipelinePhase("playback_completed");
+    }
+
+    session.playbackSeconds = safeNum(result.playback_seconds);
+    addTimeline(`Playback completed: ${safeNum(result.chunks_played_delta)} chunks played`, "ok");
+    setNetworkStatus(`Playback complete for ${resolvedVideoId}.`, "ok");
+    setNetworkMetrics([
+      `playback_seconds=${safeNum(result.playback_seconds).toFixed(3)}`,
+      `chunks_played_delta=${safeNum(result.chunks_played_delta)}`,
+      `tier_switches=${safeNum(state.stats.tier_switches)} etag_hits=${safeNum(state.stats.etag_hits)}`,
+    ]);
+    updateKpis();
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    applyPipelinePhase("playback_failed", detail);
+    addTimeline(`Playback failed: ${detail}`, "bad");
+    setNetworkStatus(`Playback failed: ${detail}`, "bad");
+  } finally {
+    control.busy = false;
+    updateActionButtons();
+    updateDxCommands();
+  }
+}
+
+function bindDemoControls() {
+  const fileInput = document.getElementById("local-file-input");
+  const preview = document.getElementById("local-preview-video");
+  const videoIdInput = document.getElementById("network-video-id");
+
+  fileInput.addEventListener("change", () => {
+    const [file] = fileInput.files || [];
+    localPreview.file = file || null;
+
+    resetLocalPreview();
+    if (localPreview.file) {
+      control.uploadedVideoId = "";
+      session.active = false;
+      session.baselineStats = null;
+      session.baselinePlayed = 0;
+      session.uploadSeconds = null;
+      session.playbackSeconds = null;
+
+      localPreview.previewUrl = URL.createObjectURL(localPreview.file);
+      preview.src = localPreview.previewUrl;
+      preview.load();
+      touchComponent("browser_local");
+
+      if (!sanitizeVideoId(videoIdInput.value)) {
+        videoIdInput.value = defaultVideoIdFromFilename(localPreview.file.name);
+      }
+
+      applyPipelinePhase("local_ready");
+      addTimeline(`Local preview loaded: ${localPreview.file.name}`, "ok");
+      setNetworkStatus("Local preview ready. Upload into FRACTAL when ready.");
+      setNetworkMetrics([]);
+      updateLocalMeta();
+      updateKpis();
+    } else {
+      control.uploadedVideoId = "";
+      preview.removeAttribute("src");
+      preview.load();
+      applyPipelinePhase("idle");
+      updateLocalMeta();
+      setNetworkStatus("Upload and playback controls are idle.");
+      setNetworkMetrics([]);
+      updateKpis();
+    }
+
+    updateActionButtons();
+    updateDxCommands();
+  });
+
+  preview.addEventListener("loadedmetadata", () => {
+    const duration = safeNum(preview.duration, 0);
+    const res = preview.videoWidth && preview.videoHeight ? `${preview.videoWidth}x${preview.videoHeight}` : "-";
+    updateLocalMeta({
+      duration: duration > 0 ? `${duration.toFixed(2)}s` : "-",
+      resolution: res,
+    });
+  });
+
+  videoIdInput.addEventListener("input", () => {
+    updateActionButtons();
+    updateDxCommands();
+  });
+  document.getElementById("network-metadata-url").addEventListener("input", updateDxCommands);
+
+  document.getElementById("upload-btn").addEventListener("click", runUpload);
+  document.getElementById("playback-btn").addEventListener("click", runPlayback);
+
+  document.getElementById("copy-upload-cmd").addEventListener("click", () => {
+    copyCommand(document.getElementById("dx-upload-cmd").textContent || "");
+  });
+  document.getElementById("copy-playback-cmd").addEventListener("click", () => {
+    copyCommand(document.getElementById("dx-playback-cmd").textContent || "");
+  });
+
+  updateLocalMeta();
+  updateActionButtons();
+  updateDxCommands();
+}
+
+const throughputCtx = document.getElementById("throughput-chart").getContext("2d");
+const throughputChart = new Chart(throughputCtx, {
   type: "line",
   data: { labels: [], datasets: [] },
   options: {
@@ -818,22 +1904,22 @@ const throughputChart = new Chart(tpCtx, {
     animation: false,
     plugins: {
       legend: {
-        labels: { color: "#90a6ce", font: { size: 10 } },
+        labels: { color: "#9cb6d8", font: { size: 10 } },
       },
     },
     scales: {
       x: {
         display: false,
-        grid: { color: "#203353" },
+        grid: { color: "#1f3556" },
       },
       y: {
-        min: 0,
-        grid: { color: "#203353" },
+        beginAtZero: true,
         ticks: {
-          color: "#90a6ce",
+          color: "#9cb6d8",
           font: { size: 10 },
-          callback: (v) => Number(v).toFixed(1) + " Mbps",
+          callback: (v) => `${Number(v).toFixed(1)} Mbps`,
         },
+        grid: { color: "#1f3556" },
       },
     },
   },
@@ -843,17 +1929,17 @@ const rateCtx = document.getElementById("event-rate-chart").getContext("2d");
 const eventRateChart = new Chart(rateCtx, {
   type: "line",
   data: {
-    labels: Array.from({ length: EVENT_RATE_POINTS }, (_, i) => String(i + 1)),
+    labels: Array.from({ length: RATE_POINTS }, (_, i) => String(i + 1)),
     datasets: [
       {
         label: "events/s",
-        data: new Array(EVENT_RATE_POINTS).fill(0),
+        data: new Array(RATE_POINTS).fill(0),
         borderColor: "#2dd4bf",
-        backgroundColor: "#2dd4bf22",
+        backgroundColor: "#2dd4bf26",
         fill: true,
         pointRadius: 0,
-        borderWidth: 1.8,
         tension: 0.25,
+        borderWidth: 1.8,
       },
     ],
   },
@@ -865,17 +1951,11 @@ const eventRateChart = new Chart(rateCtx, {
       legend: { display: false },
     },
     scales: {
-      x: {
-        display: false,
-      },
+      x: { display: false },
       y: {
         beginAtZero: true,
-        ticks: {
-          color: "#90a6ce",
-          font: { size: 10 },
-          precision: 0,
-        },
-        grid: { color: "#203353" },
+        ticks: { color: "#9cb6d8", font: { size: 10 }, precision: 0 },
+        grid: { color: "#1f3556" },
       },
     },
   },
@@ -890,7 +1970,7 @@ const formatChart = new Chart(formatCtx, {
       {
         data: [0, 0, 0],
         backgroundColor: ["#22c55e", "#f59e0b", "#ef4444"],
-        borderColor: "#0f1e37",
+        borderColor: "#0e1d35",
         borderWidth: 1,
       },
     ],
@@ -900,24 +1980,12 @@ const formatChart = new Chart(formatCtx, {
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        labels: { color: "#90a6ce", font: { size: 9 } },
+        labels: { color: "#9cb6d8", font: { size: 10 } },
       },
     },
-    cutout: "62%",
+    cutout: "60%",
   },
 });
-
-function setConnectionStatus(live, text) {
-  const dot = document.getElementById("conn-dot");
-  const label = document.getElementById("conn-label");
-  dot.classList.toggle("live", Boolean(live));
-  label.textContent = text;
-}
-
-function updateEventCounters() {
-  document.getElementById("event-count").textContent = `${state.eventCount} events`;
-  document.getElementById("buffer-count").textContent = `${runtime.pendingEvents.length} buffered`;
-}
 
 function addThroughputPoint(clientId, mbps) {
   if (!throughputHistory[clientId]) {
@@ -932,6 +2000,7 @@ function addThroughputPoint(clientId, mbps) {
   if (!ids.length) {
     return;
   }
+
   const maxLen = Math.max(...ids.map((id) => throughputHistory[id].length));
   throughputChart.data.labels = Array.from({ length: maxLen }, (_, i) => String(i + 1));
   throughputChart.data.datasets = ids.map((id) => ({
@@ -946,52 +2015,38 @@ function addThroughputPoint(clientId, mbps) {
   throughputChart.update("none");
 }
 
+function updateFormatChart() {
+  const counts = { REP_3: 0, RS_4_2: 0, RS_10_4: 0 };
+  for (const chunk of Object.values(state.chunks)) {
+    const fmt = String(chunk.format || "REP_3");
+    if (Object.hasOwn(counts, fmt)) {
+      counts[fmt] += 1;
+    }
+  }
+  formatChart.data.datasets[0].data = [counts.REP_3, counts.RS_4_2, counts.RS_10_4];
+  formatChart.update("none");
+}
+
 function updateNodes() {
   const el = document.getElementById("node-grid");
   const rows = Object.entries(state.nodes).sort((a, b) => a[0].localeCompare(b[0]));
   if (!rows.length) {
-    el.innerHTML = '<div class="placeholder">Waiting for edge node updates.</div>';
-    document.getElementById("s-nodes").textContent = "0";
+    el.innerHTML = '<div class="placeholder">Waiting for edge telemetry.</div>';
     return;
   }
 
   el.innerHTML = rows.map(([url, node]) => {
     const latencies = Array.isArray(node.latencies) ? node.latencies : [];
-    const avgMs = latencies.length
+    const avg = latencies.length
       ? (latencies.reduce((sum, v) => sum + safeNum(v), 0) / latencies.length).toFixed(0)
       : "-";
     return `
       <div class="node-row">
         <div class="node-dot ${node.circuit_state || "UNKNOWN"}"></div>
         <div style="flex:1;min-width:0">
-          <div class="mono" style="font-size:11px">${clip(shortURL(url), 26)}</div>
-          <div class="muted" style="font-size:11px">${safeNum(node.shard_count)} shards | ${avgMs}ms avg</div>
+          <div class="mono" style="font-size:11px">${clip(shortUrl(url), 26)}</div>
+          <div style="font-size:11px;color:#9cb6d8">${safeNum(node.shard_count)} shards | ${avg}ms avg</div>
         </div>
-      </div>
-    `;
-  }).join("");
-
-  document.getElementById("s-nodes").textContent = String(rows.length);
-}
-
-function updateBandit() {
-  const el = document.getElementById("bandit-list");
-  const rows = Object.entries(banditState)
-    .map(([url, meta]) => ({ url, ...meta }))
-    .sort((a, b) => b.winRate - a.winRate);
-
-  if (!rows.length) {
-    el.innerHTML = '<div class="placeholder">Bandit data appears when client fetch telemetry arrives.</div>';
-    return;
-  }
-
-  el.innerHTML = rows.map((row) => {
-    const pct = Math.max(0, Math.min(100, Math.round(safeNum(row.winRate) * 100)));
-    return `
-      <div class="bandit-row">
-        <div class="mono muted" title="${row.url}">${clip(shortURL(row.url), 14)}</div>
-        <div class="bandit-bg"><div class="bandit-fill" style="width:${pct}%"></div></div>
-        <div class="mono">${pct}%</div>
       </div>
     `;
   }).join("");
@@ -1001,186 +2056,129 @@ function updateClients() {
   const el = document.getElementById("client-grid");
   const rows = Object.entries(state.clients).sort((a, b) => a[0].localeCompare(b[0]));
   if (!rows.length) {
-    el.innerHTML = '<div class="placeholder">No active client telemetry yet.</div>';
+    el.innerHTML = '<div class="placeholder">Playback clients appear here.</div>';
     return;
   }
 
-  el.innerHTML = rows.map(([clientId, meta]) => {
-    const tier = String(meta.current_tier || "1080p");
+  el.innerHTML = rows.map(([clientId, client]) => {
+    const tier = String(client.current_tier || "1080p");
     const tierCls = `tier-${tier.replace(/\s+/g, "")}`;
     const color = getClientColor(clientId);
     return `
       <div class="client-row">
         <div style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></div>
         <div style="flex:1;min-width:0">
-          <div class="mono" style="font-size:11px">${clip(clientId, 14)}</div>
-          <div class="muted" style="font-size:11px">${safeNum(meta.chunks_played)} chunks played</div>
+          <div class="mono" style="font-size:11px">${clip(clientId, 16)}</div>
+          <div style="font-size:11px;color:#9cb6d8">${safeNum(client.chunks_played)} chunks played</div>
         </div>
         <span class="tier ${tierCls}">${tier}</span>
-        <div class="mono" style="font-size:11px">${safeNum(meta.ewma_mbps).toFixed(1)} Mbps</div>
+        <div class="mono" style="font-size:11px">${safeNum(client.ewma_mbps).toFixed(1)} Mbps</div>
       </div>
     `;
   }).join("");
 }
 
-function heatColor(heat) {
-  const h = Math.max(0, Math.min(100, safeNum(heat, 0)));
-  if (h < 20) return "#134e4a";
-  if (h < 40) return "#14665d";
-  if (h < 60) return "#4d6746";
-  if (h < 80) return "#7c5e2d";
-  return "#8b2f2f";
-}
+function updateKpis() {
+  document.getElementById("kpi-chunks").textContent = String(safeNum(state.stats.total_chunks_registered));
+  document.getElementById("kpi-dedup").textContent = String(safeNum(state.stats.dedup_hits));
+  document.getElementById("kpi-etag").textContent = String(safeNum(state.stats.etag_hits));
+  document.getElementById("kpi-tier-switches").textContent = String(safeNum(state.stats.tier_switches));
 
-function borderColor(fmt) {
-  if (fmt === "REP_3") return "#22c55e88";
-  if (fmt === "RS_4_2") return "#f59e0b88";
-  if (fmt === "RS_10_4") return "#ef444488";
-  return "#2a3f67";
-}
+  let uploadDelta = safeNum(state.demoFlow.upload_chunks_seen);
+  let dedupDelta = safeNum(state.demoFlow.dedup_hits_seen);
+  let playedDelta = safeNum(state.demoFlow.playback_chunks_seen);
 
-function updateHeatMap() {
-  const el = document.getElementById("heat-grid");
-  const rows = Object.entries(state.chunks)
-    .map(([chunkId, chunk]) => ({ chunkId, ...chunk }))
-    .sort((a, b) => safeNum(b.heat_score) - safeNum(a.heat_score))
-    .slice(0, 260);
-
-  if (!rows.length) {
-    el.innerHTML = '<div class="placeholder">Chunk heat appears as the observer posts updates.</div>';
-    return;
+  if (session.active && session.baselineStats) {
+    uploadDelta = Math.max(0, safeNum(state.stats.total_chunks_registered) - safeNum(session.baselineStats.total_chunks_registered));
+    dedupDelta = Math.max(0, safeNum(state.stats.dedup_hits) - safeNum(session.baselineStats.dedup_hits));
+    playedDelta = Math.max(0, totalPlayedChunks() - safeNum(session.baselinePlayed));
   }
 
-  el.innerHTML = rows.map((row) => {
-    const tip = `${row.chunkId.slice(0, 10)} | heat ${safeNum(row.heat_score).toFixed(1)} | ${row.format} | ${row.morph_state}`;
-    const selected = state.selectedChunkId === row.chunkId ? "selected" : "";
-    return `
-      <button
-        type="button"
-        class="heat-cell ${selected}"
-        data-chunk-id="${row.chunkId}"
-        title="${tip}"
-        style="background:${heatColor(row.heat_score)};border-color:${borderColor(row.format)}"
-      ></button>
-    `;
-  }).join("");
+  document.getElementById("kpi-session-upload-chunks").textContent = String(uploadDelta);
+  document.getElementById("kpi-session-dedup").textContent = String(dedupDelta);
+  document.getElementById("kpi-session-play-chunks").textContent = String(playedDelta);
+
+  const uploadLabel = session.uploadSeconds != null ? session.uploadSeconds.toFixed(2) : "-";
+  const playbackLabel = session.playbackSeconds != null ? session.playbackSeconds.toFixed(2) : "-";
+  document.getElementById("kpi-session-timing").textContent = `upload=${uploadLabel}s playback=${playbackLabel}s`;
 }
 
-function renderChunkInspector() {
-  const el = document.getElementById("chunk-inspector");
-  const chunkId = state.selectedChunkId;
-  if (!chunkId || !state.chunks[chunkId]) {
-    el.innerHTML = '<div class="placeholder">Select a chunk cell from the heat map to inspect details.</div>';
-    return;
-  }
-
-  const chunk = state.chunks[chunkId];
-  const heat = safeNum(chunk.heat_score);
-  const hotness = heat >= 75 ? "hot" : heat >= 40 ? "warm" : "cold";
-
-  el.innerHTML = `
-    <div class="inspector-row"><div class="k">Chunk</div><div class="mono">${chunkId}</div></div>
-    <div class="inspector-row"><div class="k">Video</div><div class="mono">${chunk.video_id || "-"}</div></div>
-    <div class="inspector-row"><div class="k">Format</div><div class="mono">${chunk.format || "REP_3"}</div></div>
-    <div class="inspector-row"><div class="k">Morph State</div><div class="mono">${chunk.morph_state || "STABLE"}</div></div>
-    <div class="inspector-row"><div class="k">Heat Score</div><div class="mono">${heat.toFixed(2)} (${hotness})</div></div>
-  `;
-}
-
-function updateSaga() {
-  const el = document.getElementById("saga-list");
-  if (!state.sagas.length) {
-    el.innerHTML = '<div class="placeholder">Morph transitions will be listed here.</div>';
-    return;
-  }
-
-  el.innerHTML = state.sagas.slice(0, 80).map((ev) => {
-    const ts = ev.ts ? new Date(ev.ts).toLocaleTimeString() : "-";
-    const chunk = clip((ev.chunk_id || "").slice(0, 14), 14);
-    const stateName = String(ev.to_state || "STABLE");
-    return `
-      <div class="saga-row">
-        <span class="muted">${ts}</span>
-        <span class="mono">${chunk}</span>
-        <span class="state-badge ${stateName}">${stateName}</span>
-      </div>
-    `;
-  }).join("");
-}
-
-function updateFormatChart() {
-  const values = Object.values(state.chunks);
-  let rep = 0;
-  let rs42 = 0;
-  let rs104 = 0;
-  for (const chunk of values) {
-    const fmt = String(chunk.format || "REP_3");
-    if (fmt === "REP_3") rep += 1;
-    else if (fmt === "RS_4_2") rs42 += 1;
-    else if (fmt === "RS_10_4") rs104 += 1;
-  }
-  formatChart.data.datasets[0].data = [rep, rs42, rs104];
-  formatChart.update("none");
-}
-
-function updateStats() {
-  const s = state.stats;
-  document.getElementById("s-chunks").textContent = String(safeNum(s.total_chunks_registered));
-  document.getElementById("s-morphs").textContent = String(safeNum(s.total_morphs));
-  document.getElementById("s-dedup").textContent = String(safeNum(s.dedup_hits));
-  document.getElementById("s-etag").textContent = String(safeNum(s.etag_hits));
-  document.getElementById("s-rs-fails").textContent = String(safeNum(s.rs_verify_fails));
-  document.getElementById("s-int-fails").textContent = String(safeNum(s.integrity_fails));
-  document.getElementById("s-tier-sw").textContent = String(safeNum(s.tier_switches));
-
-  const chunkTotal = Math.max(1, safeNum(s.total_chunks_registered));
-  const dedupPct = Math.max(0, Math.min(100, (safeNum(s.dedup_hits) / chunkTotal) * 100));
-  const etagPct = Math.max(0, Math.min(100, (safeNum(s.etag_hits) / chunkTotal) * 100));
-  const failurePenalty = (safeNum(s.integrity_fails) + safeNum(s.rs_verify_fails)) * 5;
-  const stabilityPct = Math.max(0, Math.min(100, 100 - failurePenalty));
-
-  document.getElementById("adv-dedup-val").textContent = `${dedupPct.toFixed(1)}%`;
-  document.getElementById("adv-etag-val").textContent = `${etagPct.toFixed(1)}%`;
-  document.getElementById("adv-safe-val").textContent = `${stabilityPct.toFixed(1)}%`;
-
-  document.getElementById("adv-dedup-bar").style.width = `${dedupPct.toFixed(1)}%`;
-  document.getElementById("adv-etag-bar").style.width = `${etagPct.toFixed(1)}%`;
-  document.getElementById("adv-safe-bar").style.width = `${stabilityPct.toFixed(1)}%`;
-}
-
-function buildDetail(ev) {
+function buildEventDetail(ev) {
   const name = String(ev.event || "");
+  if (name.startsWith("ui_")) {
+    const vid = ev.video_id ? ` video=${ev.video_id}` : "";
+    const detail = ev.detail ? ` detail=${clip(ev.detail, 90)}` : "";
+    return `${name}${vid}${detail}`;
+  }
   if (name === "fetch_latency") {
-    return `${shortURL(ev.node_url)} ${safeNum(ev.latency_ms).toFixed(0)}ms${ev.etag_hit ? " [304]" : ""}`;
-  }
-  if (name === "circuit_state_change") {
-    return `${shortURL(ev.node_url)} ${ev.from_state || "?"}->${ev.to_state || "?"} (${ev.trigger || "unknown"})`;
-  }
-  if (name === "tier_switch") {
-    return `${ev.client_id || "-"} ${ev.from_tier || "?"}->${ev.to_tier || "?"} ${safeNum(ev.ewma_mbps).toFixed(1)}Mbps`;
+    return `${shortUrl(ev.node_url)} ${safeNum(ev.latency_ms).toFixed(0)}ms${ev.etag_hit ? " [304]" : ""}`;
   }
   if (name === "throughput_sample") {
     return `${ev.client_id || "-"} ${safeNum(ev.ewma_mbps).toFixed(1)}Mbps [${ev.current_tier || "?"}]`;
   }
-  if (name === "morph_triggered") {
-    return `${clip(ev.chunk_id || "", 10)} ${ev.from_format || "?"}->${ev.to_format || "?"}`;
+  if (name === "tier_switch") {
+    return `${ev.client_id || "-"} ${ev.from_tier || "?"}->${ev.to_tier || "?"}`;
   }
-  if (name === "heat_update") {
-    return `${clip(ev.chunk_id || "", 10)} ${safeNum(ev.old_heat).toFixed(1)}->${safeNum(ev.new_heat).toFixed(1)}`;
+  if (name === "chunk_registered") {
+    return `${clip(ev.chunk_id || "", 14)} tier=${ev.quality_tier || "?"}`;
   }
-  if (name === "rs_verify_fail") {
-    return `${clip(ev.chunk_id || "", 10)} parity ${ev.parity_index ?? "?"}`;
+  if (name === "chunk_played") {
+    return `${ev.client_id || "-"} seq=${safeNum(ev.seq_num, -1)} tier=${ev.quality_tier || "?"}`;
   }
   if (name === "dedup_match") {
     return `${clip(ev.uploaded_chunk_id || "", 10)} -> ${clip(ev.matched_chunk_id || "", 10)}`;
   }
+  if (name === "circuit_state_change") {
+    return `${shortUrl(ev.node_url)} ${ev.from_state || "?"}->${ev.to_state || "?"}`;
+  }
   if (ev.node_url) {
-    return shortURL(ev.node_url);
+    return shortUrl(ev.node_url);
   }
   if (ev.chunk_id) {
-    return clip(ev.chunk_id, 16);
+    return clip(ev.chunk_id, 20);
   }
   return "";
+}
+
+function eventMatchesFilter(ev) {
+  if (ui.component !== "all" && String(ev.component || "unknown") !== ui.component) {
+    return false;
+  }
+
+  const q = ui.query.trim().toLowerCase();
+  if (!q) {
+    return true;
+  }
+
+  const hay = `${ev.event || ""} ${ev.component || ""} ${ev.chunk_id || ""} ${ev.node_url || ""} ${buildEventDetail(ev)}`.toLowerCase();
+  return hay.includes(q);
+}
+
+function renderEventLog() {
+  const el = document.getElementById("event-log");
+  const filtered = state.events.filter(eventMatchesFilter).slice(0, ui.logLimit);
+
+  if (!filtered.length) {
+    el.innerHTML = '<div class="placeholder">No events match active filters.</div>';
+    return;
+  }
+
+  el.innerHTML = filtered.map((ev) => {
+    const ts = ev.ts ? new Date(ev.ts).toLocaleTimeString() : "-";
+    const comp = String(ev.component || "unknown");
+    return `
+      <div class="event-row">
+        <span style="color:#9cb6d8">${ts}</span>
+        <span class="event-tag ${comp}">${comp}</span>
+        <span class="mono">${clip(ev.event || "", 28)}</span>
+        <span style="color:#9cb6d8">${clip(buildEventDetail(ev), 130)}</span>
+      </div>
+    `;
+  }).join("");
+
+  if (ui.autoScroll) {
+    el.scrollTop = 0;
+  }
 }
 
 function pushEvent(ev) {
@@ -1191,53 +2189,23 @@ function pushEvent(ev) {
   renderEventLog();
 }
 
-function eventMatchesFilter(ev) {
-  if (ui.component !== "all" && String(ev.component || "unknown") !== ui.component) {
-    return false;
-  }
-  const q = ui.query.trim().toLowerCase();
-  if (!q) {
-    return true;
-  }
-  const haystack = `${ev.event || ""} ${ev.component || ""} ${ev.chunk_id || ""} ${ev.node_url || ""} ${buildDetail(ev)}`.toLowerCase();
-  return haystack.includes(q);
-}
-
-function renderEventLog() {
-  const el = document.getElementById("event-log");
-  const filtered = state.events.filter(eventMatchesFilter).slice(0, ui.logLimit);
-
-  if (!filtered.length) {
-    el.innerHTML = '<div class="placeholder">No events match current filters.</div>';
-    return;
-  }
-
-  el.innerHTML = filtered.map((ev) => {
-    const ts = ev.ts ? new Date(ev.ts).toLocaleTimeString() : "-";
-    const component = String(ev.component || "unknown");
-    const eventName = clip(ev.event || "", 24);
-    const detail = clip(buildDetail(ev), 120);
-    return `
-      <div class="event-row">
-        <span class="muted">${ts}</span>
-        <span class="event-comp ${component}">${component}</span>
-        <span class="mono">${eventName}</span>
-        <span class="muted">${detail}</span>
-      </div>
-    `;
-  }).join("");
-
-  if (ui.autoScroll) {
-    el.scrollTop = 0;
-  }
+function syncLogFilterLabel() {
+  const filterText = ui.component === "all" ? "all components" : ui.component;
+  const queryText = ui.query ? ` | query: ${ui.query}` : "";
+  document.getElementById("log-filter-label").textContent = `${filterText}${queryText}`;
 }
 
 function processEvent(ev, options = { countEvent: true, includeInLog: true }) {
-  if (!ev || typeof ev !== "object") {
+  if (!ev || typeof ev !== "object" || ev.event === "ping") {
     return;
   }
 
-  if (options.countEvent && ev.event !== "ping") {
+  const component = String(ev.component || "unknown");
+  if (Object.hasOwn(componentPulse, component)) {
+    touchComponent(component);
+  }
+
+  if (options.countEvent) {
     state.eventCount += 1;
     state.eventTimes.push(Date.now());
     if (state.eventTimes.length > 4000) {
@@ -1246,46 +2214,27 @@ function processEvent(ev, options = { countEvent: true, includeInLog: true }) {
   }
 
   const ensureNode = (url) => {
-    if (!url) {
-      return null;
-    }
+    if (!url) return null;
     if (!state.nodes[url]) {
-      state.nodes[url] = {
-        circuit_state: "UNKNOWN",
-        shard_count: 0,
-        latencies: [],
-      };
+      state.nodes[url] = { circuit_state: "UNKNOWN", shard_count: 0, latencies: [] };
     }
     return state.nodes[url];
   };
 
-  const ensureClient = (id) => {
-    if (!id) {
-      return null;
+  const ensureClient = (clientId) => {
+    if (!clientId) return null;
+    if (!state.clients[clientId]) {
+      state.clients[clientId] = { current_tier: "1080p", ewma_mbps: 0, chunks_played: 0 };
     }
-    if (!state.clients[id]) {
-      state.clients[id] = {
-        current_tier: "1080p",
-        ewma_mbps: 0,
-        chunks_played: 0,
-      };
-    }
-    return state.clients[id];
+    return state.clients[clientId];
   };
 
-  const ensureChunk = (id) => {
-    if (!id) {
-      return null;
+  const ensureChunk = (chunkId) => {
+    if (!chunkId) return null;
+    if (!state.chunks[chunkId]) {
+      state.chunks[chunkId] = { format: "REP_3", heat_score: 100, morph_state: "STABLE", video_id: "" };
     }
-    if (!state.chunks[id]) {
-      state.chunks[id] = {
-        video_id: "",
-        heat_score: 100,
-        format: "REP_3",
-        morph_state: "STABLE",
-      };
-    }
-    return state.chunks[id];
+    return state.chunks[chunkId];
   };
 
   switch (ev.event) {
@@ -1293,25 +2242,6 @@ function processEvent(ev, options = { countEvent: true, includeInLog: true }) {
       const node = ensureNode(ev.node_url);
       if (node) {
         node.circuit_state = ev.to_state || "UNKNOWN";
-      }
-      updateNodes();
-      break;
-    }
-
-    case "shard_get":
-    case "shard_put":
-    case "shard_delete":
-    case "shard_get_304": {
-      const node = ensureNode(ev.node_url);
-      if (node && ev.latency_ms != null) {
-        node.latencies.push(safeNum(ev.latency_ms));
-        if (node.latencies.length > 25) {
-          node.latencies.shift();
-        }
-      }
-      if (ev.event === "shard_get_304") {
-        state.stats.etag_hits += 1;
-        updateStats();
       }
       updateNodes();
       break;
@@ -1326,18 +2256,69 @@ function processEvent(ev, options = { countEvent: true, includeInLog: true }) {
       break;
     }
 
-    case "bandit_update": {
-      if (ev.node_url != null && ev.alpha != null && ev.beta != null) {
-        const alpha = safeNum(ev.alpha);
-        const beta = safeNum(ev.beta);
-        const denom = alpha + beta;
-        banditState[ev.node_url] = {
-          alpha,
-          beta,
-          winRate: denom > 0 ? alpha / denom : 0,
-        };
-        updateBandit();
+    case "shard_get":
+    case "shard_put":
+    case "shard_delete":
+    case "shard_get_304": {
+      const node = ensureNode(ev.node_url);
+      if (node && ev.latency_ms != null) {
+        node.latencies.push(safeNum(ev.latency_ms));
+        if (node.latencies.length > 26) {
+          node.latencies.shift();
+        }
       }
+      if (ev.event === "shard_get_304") {
+        state.stats.etag_hits += 1;
+      }
+      updateNodes();
+      updateKpis();
+      break;
+    }
+
+    case "chunk_registered": {
+      state.stats.total_chunks_registered += 1;
+      const chunk = ensureChunk(ev.chunk_id);
+      if (chunk) {
+        chunk.video_id = ev.video_id || chunk.video_id;
+      }
+      updateFormatChart();
+      updateKpis();
+      break;
+    }
+
+    case "heat_update": {
+      const chunk = ensureChunk(ev.chunk_id);
+      if (chunk) {
+        chunk.heat_score = safeNum(ev.new_heat, chunk.heat_score);
+        chunk.format = ev.format || chunk.format;
+      }
+      updateFormatChart();
+      break;
+    }
+
+    case "dedup_match":
+      state.stats.dedup_hits += 1;
+      updateKpis();
+      break;
+
+    case "integrity_fail":
+      state.stats.integrity_fails += 1;
+      updateKpis();
+      break;
+
+    case "rs_verify_fail":
+      state.stats.rs_verify_fails += 1;
+      updateKpis();
+      break;
+
+    case "tier_switch": {
+      const client = ensureClient(ev.client_id);
+      if (client) {
+        client.current_tier = ev.to_tier || client.current_tier;
+      }
+      state.stats.tier_switches += 1;
+      updateClients();
+      updateKpis();
       break;
     }
 
@@ -1352,82 +2333,65 @@ function processEvent(ev, options = { countEvent: true, includeInLog: true }) {
       break;
     }
 
-    case "tier_switch": {
-      const client = ensureClient(ev.client_id);
-      if (client) {
-        client.current_tier = ev.to_tier || client.current_tier;
-      }
-      state.stats.tier_switches += 1;
-      updateClients();
-      updateStats();
-      break;
-    }
-
     case "chunk_played": {
       const client = ensureClient(ev.client_id);
       if (client) {
         client.chunks_played += 1;
       }
       updateClients();
+      updateKpis();
       break;
     }
 
-    case "heat_update": {
-      const chunk = ensureChunk(ev.chunk_id);
-      if (chunk) {
-        chunk.heat_score = safeNum(ev.new_heat, chunk.heat_score);
-        chunk.format = ev.format || chunk.format;
-      }
-      updateHeatMap();
-      updateFormatChart();
-      renderChunkInspector();
+    case "ui_upload_requested": {
+      ensureSessionBaseline();
+      addTimeline(`Upload requested for ${ev.video_id || "video"}`, "warn");
+      applyPipelinePhase("upload_requested");
       break;
     }
 
-    case "morph_saga_transition": {
-      const chunk = ensureChunk(ev.chunk_id);
-      if (chunk) {
-        chunk.morph_state = ev.to_state || chunk.morph_state;
-      }
-      state.sagas.unshift(ev);
-      if (state.sagas.length > MAX_SAGAS) {
-        state.sagas.length = MAX_SAGAS;
-      }
-      if (ev.to_state === "STABLE" && ev.from_state === "CLEANUP") {
-        state.stats.total_morphs += 1;
-      }
-      updateSaga();
-      updateHeatMap();
-      updateFormatChart();
-      renderChunkInspector();
-      updateStats();
+    case "ui_upload_staged": {
+      addTimeline(`Upload staged: ${ev.source_name || "source"} (${formatBytes(ev.source_bytes)})`, "warn");
+      applyPipelinePhase("upload_staged");
       break;
     }
 
-    case "dedup_match":
-      state.stats.dedup_hits += 1;
-      updateStats();
+    case "ui_upload_started": {
+      addTimeline(`Uploader started for ${ev.video_id || "video"}`, "warn");
+      applyPipelinePhase("uploading");
       break;
+    }
 
-    case "integrity_fail":
-      state.stats.integrity_fails += 1;
-      updateStats();
+    case "ui_upload_completed": {
+      addTimeline(`Upload completed (${safeNum(ev.upload_seconds).toFixed(2)}s)`, "ok");
+      session.uploadSeconds = safeNum(ev.upload_seconds);
+      control.uploadedVideoId = String(ev.video_id || control.uploadedVideoId);
+      applyPipelinePhase("uploaded");
       break;
+    }
 
-    case "rs_verify_fail":
-      state.stats.rs_verify_fails += 1;
-      updateStats();
+    case "ui_upload_failed": {
+      addTimeline(`Upload failed: ${clip(ev.detail || "unknown", 100)}`, "bad");
+      applyPipelinePhase("upload_failed", String(ev.detail || ""));
       break;
+    }
 
-    case "chunk_registered": {
-      state.stats.total_chunks_registered += 1;
-      const chunk = ensureChunk(ev.chunk_id);
-      if (chunk) {
-        chunk.video_id = ev.video_id || chunk.video_id;
-      }
-      updateHeatMap();
-      updateFormatChart();
-      updateStats();
+    case "ui_playback_started": {
+      addTimeline(`Playback started for ${ev.video_id || "video"}`, "warn");
+      applyPipelinePhase("playing");
+      break;
+    }
+
+    case "ui_playback_completed": {
+      addTimeline(`Playback completed (${safeNum(ev.playback_seconds).toFixed(2)}s)`, "ok");
+      session.playbackSeconds = safeNum(ev.playback_seconds);
+      applyPipelinePhase("playback_completed");
+      break;
+    }
+
+    case "ui_playback_failed": {
+      addTimeline(`Playback failed: ${clip(ev.detail || "unknown", 100)}`, "bad");
+      applyPipelinePhase("playback_failed", String(ev.detail || ""));
       break;
     }
 
@@ -1435,7 +2399,7 @@ function processEvent(ev, options = { countEvent: true, includeInLog: true }) {
       break;
   }
 
-  if (options.includeInLog && ev.event !== "ping") {
+  if (options.includeInLog) {
     pushEvent(ev);
   }
 
@@ -1444,47 +2408,42 @@ function processEvent(ev, options = { countEvent: true, includeInLog: true }) {
 
 function updateEventRateTick() {
   const now = Date.now();
-  const cutoff = now - 60_000;
-  state.eventTimes = state.eventTimes.filter((t) => t >= cutoff);
+  const cutoffMinute = now - 60_000;
+  state.eventTimes = state.eventTimes.filter((t) => t >= cutoffMinute);
 
-  const oneSecondCutoff = now - 1000;
-  const perSecond = state.eventTimes.filter((t) => t >= oneSecondCutoff).length;
-  document.getElementById("event-rate").textContent = `${perSecond}/s`;
+  const cutoffSecond = now - 1000;
+  const perSecond = state.eventTimes.filter((t) => t >= cutoffSecond).length;
+  document.getElementById("event-rate-pill").textContent = `${perSecond}/s`;
+  document.getElementById("kpi-event-rate").textContent = `${perSecond}/s`;
 
   const series = eventRateChart.data.datasets[0].data;
   series.push(perSecond);
-  if (series.length > EVENT_RATE_POINTS) {
+  if (series.length > RATE_POINTS) {
     series.shift();
   }
   eventRateChart.update("none");
 }
 
-function syncFilterLabel() {
-  const filterText = ui.component === "all" ? "all components" : ui.component;
-  const queryText = ui.query ? ` | query: ${ui.query}` : "";
-  document.getElementById("log-filter-label").textContent = `${filterText}${queryText}`;
-}
-
-function togglePause() {
+function togglePauseStream() {
   ui.paused = !ui.paused;
-  const button = document.getElementById("pause-btn");
-  const label = document.getElementById("pause-state");
+  const button = document.getElementById("pause-stream-btn");
+  const label = document.getElementById("pause-stream-label");
 
   if (ui.paused) {
     button.textContent = "Resume Stream";
-    label.textContent = "Paused: buffering incoming events";
+    label.textContent = "paused: buffering incoming events";
     return;
   }
 
   button.textContent = "Pause Stream";
-  label.textContent = "Live updates enabled";
+  label.textContent = "live updates enabled";
 
   const drain = () => {
     if (!runtime.pendingEvents.length || ui.paused) {
       updateEventCounters();
       return;
     }
-    const batch = runtime.pendingEvents.splice(0, 120);
+    const batch = runtime.pendingEvents.splice(0, 140);
     for (const ev of batch) {
       processEvent(ev, { countEvent: true, includeInLog: true });
     }
@@ -1493,57 +2452,56 @@ function togglePause() {
   drain();
 }
 
-function bindToolbar() {
-  document.getElementById("pause-btn").addEventListener("click", togglePause);
-
-  document.getElementById("auto-scroll-check").addEventListener("change", (e) => {
-    ui.autoScroll = Boolean(e.target.checked);
-  });
+function bindEventToolbar() {
+  document.getElementById("pause-stream-btn").addEventListener("click", togglePauseStream);
 
   document.getElementById("component-filter").addEventListener("change", (e) => {
     ui.component = String(e.target.value || "all");
-    syncFilterLabel();
+    syncLogFilterLabel();
     renderEventLog();
+
+    if (ui.component === "dashboard_ui") {
+      setStreamHint("Dashboard UI events expose explicit phase transitions for upload and playback.");
+    } else if (ui.component === "uploader") {
+      setStreamHint("Uploader filter is ideal for encode, dedup, and chunk publication visibility.");
+    } else if (ui.component === "client") {
+      setStreamHint("Client filter highlights adaptive throughput and tier-switch behavior.");
+    }
   });
 
-  document.getElementById("search-input").addEventListener("input", (e) => {
+  document.getElementById("event-search").addEventListener("input", (e) => {
     ui.query = String(e.target.value || "").trim();
-    syncFilterLabel();
+    syncLogFilterLabel();
     renderEventLog();
   });
 
   document.getElementById("log-limit").addEventListener("input", (e) => {
-    ui.logLimit = safeNum(e.target.value, 140);
+    ui.logLimit = safeNum(e.target.value, 180);
     document.getElementById("log-limit-label").textContent = `${ui.logLimit} rows`;
     renderEventLog();
+  });
+
+  document.getElementById("auto-scroll-check").addEventListener("change", (e) => {
+    ui.autoScroll = Boolean(e.target.checked);
   });
 
   document.getElementById("clear-log-btn").addEventListener("click", () => {
     state.events = [];
     renderEventLog();
   });
-
-  document.getElementById("heat-grid").addEventListener("click", (e) => {
-    const target = e.target.closest(".heat-cell");
-    if (!target) {
-      return;
-    }
-    state.selectedChunkId = target.getAttribute("data-chunk-id") || "";
-    updateHeatMap();
-    renderChunkInspector();
-  });
 }
 
 async function loadInitialState() {
   try {
-    const resp = await fetch("/state");
-    const data = await resp.json();
+    const response = await fetch("/state");
+    const data = await response.json();
 
     state.stats = {
       ...state.stats,
       ...(data.stats || {}),
     };
 
+    state.nodes = {};
     for (const [url, node] of Object.entries(data.nodes || {})) {
       state.nodes[url] = {
         circuit_state: node.circuit_state || "UNKNOWN",
@@ -1552,6 +2510,7 @@ async function loadInitialState() {
       };
     }
 
+    state.clients = {};
     for (const [clientId, client] of Object.entries(data.clients || {})) {
       state.clients[clientId] = {
         current_tier: client.current_tier || "1080p",
@@ -1561,59 +2520,63 @@ async function loadInitialState() {
       addThroughputPoint(clientId, safeNum(client.ewma_mbps));
     }
 
+    state.chunks = {};
     for (const [chunkId, chunk] of Object.entries(data.chunks || {})) {
       state.chunks[chunkId] = {
-        video_id: chunk.video_id || "",
-        heat_score: safeNum(chunk.heat_score, 100),
         format: chunk.format || "REP_3",
+        heat_score: safeNum(chunk.heat_score, 100),
         morph_state: chunk.morph_state || "STABLE",
+        video_id: chunk.video_id || "",
       };
     }
 
-    state.sagas = Array.isArray(data.saga_transitions) ? data.saga_transitions.slice(0, MAX_SAGAS) : [];
     state.events = Array.isArray(data.recent_events) ? data.recent_events.slice(0, MAX_EVENTS) : [];
     state.eventCount = state.events.length;
 
-    for (const ev of state.events) {
-      if (ev.event === "bandit_update" && ev.node_url != null && ev.alpha != null && ev.beta != null) {
-        const alpha = safeNum(ev.alpha);
-        const beta = safeNum(ev.beta);
-        const denom = alpha + beta;
-        banditState[ev.node_url] = {
-          alpha,
-          beta,
-          winRate: denom > 0 ? alpha / denom : 0,
-        };
+    if (data.demo_flow && typeof data.demo_flow === "object") {
+      handleDemoFlowState(data.demo_flow);
+      if (data.demo_flow.video_id) {
+        control.uploadedVideoId = String(data.demo_flow.video_id);
+        document.getElementById("network-video-id").value = control.uploadedVideoId;
       }
+    } else {
+      applyPipelinePhase("idle");
+    }
+
+    const timelineCandidates = (data.recent_events || [])
+      .filter((ev) => String(ev.event || "").startsWith("ui_"))
+      .slice(0, 20)
+      .reverse();
+
+    for (const ev of timelineCandidates) {
+      addTimeline(buildEventDetail(ev), ev.event.endsWith("failed") ? "bad" : ev.event.endsWith("completed") ? "ok" : "warn");
     }
 
     updateNodes();
-    updateBandit();
     updateClients();
-    updateHeatMap();
-    renderChunkInspector();
-    updateSaga();
     updateFormatChart();
-    updateStats();
+    updateKpis();
+    syncLogFilterLabel();
     renderEventLog();
     updateEventCounters();
+    renderFlowMap();
   } catch (err) {
-    console.warn("initial state load failed", err);
+    addTimeline(`Initial state load failed: ${String(err)}`, "bad");
   }
 }
 
 function connectSSE() {
-  setConnectionStatus(false, "Connecting...");
+  setConnectionStatus(false, "Connecting");
   const source = new EventSource("/events/stream");
 
   source.onopen = () => {
     setConnectionStatus(true, "Live stream");
   };
 
-  source.onmessage = (msg) => {
+  source.onmessage = (message) => {
     let ev;
     try {
-      ev = JSON.parse(msg.data);
+      ev = JSON.parse(message.data);
     } catch {
       return;
     }
@@ -1624,8 +2587,8 @@ function connectSSE() {
 
     if (ui.paused) {
       runtime.pendingEvents.push(ev);
-      if (runtime.pendingEvents.length > 3000) {
-        runtime.pendingEvents.splice(0, runtime.pendingEvents.length - 3000);
+      if (runtime.pendingEvents.length > 3200) {
+        runtime.pendingEvents.splice(0, runtime.pendingEvents.length - 3200);
       }
       updateEventCounters();
       return;
@@ -1635,7 +2598,7 @@ function connectSSE() {
   };
 
   source.onerror = () => {
-    setConnectionStatus(false, "Reconnecting...");
+    setConnectionStatus(false, "Reconnecting");
     source.close();
     if (runtime.reconnectTimer) {
       clearTimeout(runtime.reconnectTimer);
@@ -1644,11 +2607,15 @@ function connectSSE() {
   };
 }
 
-bindToolbar();
-syncFilterLabel();
+bindDemoControls();
+bindEventToolbar();
+renderPipeline();
+updateDxCommands();
+syncLogFilterLabel();
 loadInitialState().then(() => {
   connectSSE();
   setInterval(updateEventRateTick, 1000);
+  setInterval(renderFlowMap, 1000);
 });
 </script>
 </body>
