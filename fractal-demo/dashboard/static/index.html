@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRACTAL Live Control Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg-1: #060d1a;
+    --bg-2: #0e1730;
+    --panel: #101d36;
+    --panel-2: #142645;
+    --line: #2a3f67;
+    --line-soft: #203353;
+    --text: #e1ecff;
+    --muted: #90a6ce;
+    --accent: #34d399;
+    --accent-2: #2dd4bf;
+    --accent-3: #fb7185;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --bad: #ef4444;
+    --blue: #60a5fa;
+    --teal: #2dd4bf;
+    --mono: "IBM Plex Mono", "SFMono-Regular", "Consolas", monospace;
+    --sans: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: var(--sans);
+    background:
+      radial-gradient(1200px 600px at -10% -20%, #18477a44, transparent 70%),
+      radial-gradient(900px 500px at 105% -10%, #0f766e33, transparent 65%),
+      linear-gradient(165deg, var(--bg-1), var(--bg-2));
+  }
+
+  .page {
+    max-width: 1650px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: 1.2fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #10203cdd, #0f1b33dd);
+    backdrop-filter: blur(8px);
+  }
+
+  .title-wrap h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .title-wrap p {
+    margin: 4px 0 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .status {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-end;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--bad);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65);
+  }
+
+  .dot.live {
+    background: var(--ok);
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+    }
+    70% {
+      box-shadow: 0 0 0 8px rgba(34, 197, 94, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+    }
+  }
+
+  .toolbar {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tool-card {
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    background: linear-gradient(180deg, #11213cdd, #0f1d33dd);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 84px;
+  }
+
+  .tool-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .tool-card button,
+  .tool-card select,
+  .tool-card input {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #0b1730;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12px;
+  }
+
+  .tool-card button {
+    cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .tool-card button:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent-2);
+  }
+
+  .tool-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .tool-inline input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+  }
+
+  .stats {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat {
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    background: linear-gradient(180deg, #12233fdd, #0f1e37dd);
+    padding: 10px;
+  }
+
+  .stat .label {
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 600;
+  }
+
+  .stat .value {
+    margin-top: 6px;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--blue);
+    line-height: 1;
+  }
+
+  .main-grid {
+    margin-top: 12px;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 1.15fr 1.15fr 1fr;
+    grid-auto-rows: minmax(180px, auto);
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: linear-gradient(165deg, #12243fdf, #101c32df);
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .card-header {
+    border-bottom: 1px solid var(--line-soft);
+    padding: 10px 12px;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+
+  .card-body {
+    padding: 10px 12px;
+  }
+
+  .adv-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .adv-row {
+    border: 1px solid var(--line-soft);
+    border-radius: 9px;
+    background: #0e1b30;
+    padding: 8px;
+  }
+
+  .adv-row .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    margin-bottom: 6px;
+  }
+
+  .adv-row .meta .name {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .adv-row .meta .val {
+    color: var(--text);
+    font-weight: 600;
+    font-family: var(--mono);
+  }
+
+  .bar {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: #0a1528;
+    border: 1px solid var(--line-soft);
+    overflow: hidden;
+  }
+
+  .bar > span {
+    display: block;
+    height: 100%;
+    width: 0;
+    transition: width 0.35s ease;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+
+  .node-grid,
+  .bandit-list,
+  .client-grid,
+  .saga-list,
+  .event-log {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .node-row,
+  .client-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border: 1px solid var(--line-soft);
+    background: #0f1b30;
+    border-radius: 8px;
+    padding: 8px;
+  }
+
+  .node-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .node-dot.CLOSED {
+    background: var(--ok);
+  }
+
+  .node-dot.OPEN {
+    background: var(--bad);
+  }
+
+  .node-dot.HALF_OPEN {
+    background: var(--warn);
+  }
+
+  .node-dot.UNKNOWN {
+    background: #64748b;
+  }
+
+  .mono {
+    font-family: var(--mono);
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  .bandit-row {
+    display: grid;
+    grid-template-columns: 98px 1fr 42px;
+    gap: 8px;
+    align-items: center;
+    font-size: 11px;
+  }
+
+  .bandit-bg {
+    height: 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-soft);
+    background: #091426;
+    overflow: hidden;
+  }
+
+  .bandit-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #06b6d4);
+    transition: width 0.4s ease;
+  }
+
+  .tier {
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+  }
+
+  .tier.tier-720p {
+    background: #17335b;
+    color: #93c5fd;
+  }
+
+  .tier.tier-1080p {
+    background: #11382f;
+    color: #86efac;
+  }
+
+  .tier.tier-4K {
+    background: #4c1d36;
+    color: #f9a8d4;
+  }
+
+  .chart-wrap {
+    height: 190px;
+  }
+
+  .heat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20px, 1fr));
+    gap: 4px;
+  }
+
+  .heat-cell {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    border: 1px solid #2b3e60;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+
+  .heat-cell:hover {
+    transform: translateY(-1px);
+    border-color: #90a6ce;
+  }
+
+  .heat-cell.selected {
+    box-shadow: 0 0 0 1px #ffffffbb inset;
+  }
+
+  .inspector {
+    display: grid;
+    gap: 7px;
+    font-size: 12px;
+  }
+
+  .inspector-row {
+    display: grid;
+    grid-template-columns: 108px 1fr;
+    gap: 8px;
+    border-bottom: 1px dashed var(--line-soft);
+    padding-bottom: 5px;
+  }
+
+  .inspector-row .k {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 10px;
+  }
+
+  .saga-list,
+  .event-log {
+    max-height: 270px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .saga-row {
+    display: grid;
+    grid-template-columns: 70px 96px 1fr;
+    gap: 8px;
+    align-items: center;
+    font-size: 11px;
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    background: #0f1b30;
+    padding: 7px;
+  }
+
+  .state-badge {
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    width: fit-content;
+  }
+
+  .state-badge.PREPARING {
+    background: #3b2a0f;
+    color: #fcd34d;
+  }
+
+  .state-badge.DISTRIBUTED {
+    background: #132f4b;
+    color: #93c5fd;
+  }
+
+  .state-badge.CLEANUP {
+    background: #40203f;
+    color: #f9a8d4;
+  }
+
+  .state-badge.STABLE {
+    background: #123226;
+    color: #86efac;
+  }
+
+  .event-row {
+    display: grid;
+    grid-template-columns: 66px 78px 140px 1fr;
+    gap: 7px;
+    align-items: center;
+    border-bottom: 1px solid #1a2a47;
+    padding: 5px 0;
+    font-size: 11px;
+  }
+
+  .event-comp {
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+  }
+
+  .event-comp.edge {
+    background: #17335b;
+    color: #93c5fd;
+  }
+
+  .event-comp.client {
+    background: #11382f;
+    color: #86efac;
+  }
+
+  .event-comp.meta_engine {
+    background: #3f2a0f;
+    color: #fdba74;
+  }
+
+  .event-comp.metadata {
+    background: #1f365f;
+    color: #bfdbfe;
+  }
+
+  .event-comp.uploader {
+    background: #1a4035;
+    color: #99f6e4;
+  }
+
+  .event-comp.unknown {
+    background: #273750;
+    color: #cbd5e1;
+  }
+
+  .span-2 {
+    grid-column: span 2;
+  }
+
+  .span-3 {
+    grid-column: span 3;
+  }
+
+  .placeholder {
+    color: var(--muted);
+    font-size: 12px;
+    border: 1px dashed var(--line-soft);
+    border-radius: 8px;
+    background: #0e1a2f;
+    padding: 10px;
+  }
+
+  @media (max-width: 1420px) {
+    .toolbar {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .main-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .span-3 {
+      grid-column: span 2;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .topbar {
+      grid-template-columns: 1fr;
+      align-items: flex-start;
+    }
+
+    .toolbar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .span-2,
+    .span-3 {
+      grid-column: span 1;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="title-wrap">
+      <h1>FRACTAL Live Control Deck</h1>
+      <p>Operational telemetry for adaptive storage, dedup, integrity, and playback switching.</p>
+    </div>
+    <div class="status">
+      <span class="dot" id="conn-dot"></span>
+      <span id="conn-label">Connecting...</span>
+      <span id="event-count">0 events</span>
+      <span id="buffer-count">0 buffered</span>
+      <span id="event-rate">0/s</span>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <div class="tool-card">
+      <span class="tool-label">Stream Control</span>
+      <button id="pause-btn" type="button">Pause Stream</button>
+      <div class="tool-inline"><span id="pause-state">Live updates enabled</span></div>
+    </div>
+
+    <div class="tool-card">
+      <span class="tool-label">Component Filter</span>
+      <select id="component-filter">
+        <option value="all">All components</option>
+        <option value="edge">Edge</option>
+        <option value="client">Client</option>
+        <option value="metadata">Metadata</option>
+        <option value="meta_engine">Meta Engine</option>
+        <option value="uploader">Uploader</option>
+      </select>
+      <div class="tool-inline">Focus event log by source</div>
+    </div>
+
+    <div class="tool-card">
+      <span class="tool-label">Search Events</span>
+      <input id="search-input" type="text" placeholder="event, chunk, node, tier...">
+      <div class="tool-inline">Filters current log rows in real time</div>
+    </div>
+
+    <div class="tool-card">
+      <span class="tool-label">Log Depth</span>
+      <input id="log-limit" type="range" min="30" max="300" step="10" value="140">
+      <div class="tool-inline"><span id="log-limit-label">140 rows</span></div>
+    </div>
+
+    <div class="tool-card">
+      <span class="tool-label">Autoscroll</span>
+      <label class="tool-inline" for="auto-scroll-check">
+        <input id="auto-scroll-check" type="checkbox" checked>
+        Keep newest rows visible
+      </label>
+      <button id="clear-log-btn" type="button">Clear Event Log</button>
+    </div>
+
+    <div class="tool-card">
+      <span class="tool-label">Format Mix</span>
+      <div class="chart-wrap" style="height:88px">
+        <canvas id="format-chart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <article class="stat"><div class="label">Chunks Registered</div><div class="value" id="s-chunks">0</div></article>
+    <article class="stat"><div class="label">Total Morphs</div><div class="value" id="s-morphs">0</div></article>
+    <article class="stat"><div class="label">Dedup Hits</div><div class="value" id="s-dedup">0</div></article>
+    <article class="stat"><div class="label">ETag 304 Hits</div><div class="value" id="s-etag">0</div></article>
+    <article class="stat"><div class="label">RS Verify Fails</div><div class="value" id="s-rs-fails">0</div></article>
+    <article class="stat"><div class="label">Integrity Fails</div><div class="value" id="s-int-fails">0</div></article>
+    <article class="stat"><div class="label">Tier Switches</div><div class="value" id="s-tier-sw">0</div></article>
+    <article class="stat"><div class="label">Edge Nodes</div><div class="value" id="s-nodes">0</div></article>
+  </section>
+
+  <main class="main-grid">
+    <section class="card">
+      <div class="card-header">Node Health</div>
+      <div class="card-body"><div class="node-grid" id="node-grid"><div class="placeholder">Waiting for edge node updates.</div></div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">Bandit Win Rates</div>
+      <div class="card-body"><div class="bandit-list" id="bandit-list"><div class="placeholder">Bandit data appears when client fetch telemetry arrives.</div></div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">Advantage Lens</div>
+      <div class="card-body">
+        <div class="adv-grid">
+          <div class="adv-row">
+            <div class="meta"><span class="name">Dedup Efficiency</span><span class="val" id="adv-dedup-val">0.0%</span></div>
+            <div class="bar"><span id="adv-dedup-bar"></span></div>
+          </div>
+          <div class="adv-row">
+            <div class="meta"><span class="name">ETag Cache Gain</span><span class="val" id="adv-etag-val">0.0%</span></div>
+            <div class="bar"><span id="adv-etag-bar"></span></div>
+          </div>
+          <div class="adv-row">
+            <div class="meta"><span class="name">Integrity Stability</span><span class="val" id="adv-safe-val">100.0%</span></div>
+            <div class="bar"><span id="adv-safe-bar"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card span-2">
+      <div class="card-header">Client Throughput (EWMA Mbps)</div>
+      <div class="card-body chart-wrap"><canvas id="throughput-chart"></canvas></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">Event Rate (events/sec)</div>
+      <div class="card-body chart-wrap"><canvas id="event-rate-chart"></canvas></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">Active Clients</div>
+      <div class="card-body"><div class="client-grid" id="client-grid"><div class="placeholder">No active client telemetry yet.</div></div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">Chunk Heat Map</div>
+      <div class="card-body"><div class="heat-grid" id="heat-grid"><div class="placeholder">Chunk heat appears as the observer posts updates.</div></div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">Chunk Inspector</div>
+      <div class="card-body"><div class="inspector" id="chunk-inspector"><div class="placeholder">Select a chunk cell from the heat map to inspect details.</div></div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">Saga Transition Timeline</div>
+      <div class="card-body"><div class="saga-list" id="saga-list"><div class="placeholder">Morph transitions will be listed here.</div></div></div>
+    </section>
+
+    <section class="card span-3">
+      <div class="card-header">
+        <span>Live Event Log</span>
+        <span class="muted" id="log-filter-label">all components</span>
+      </div>
+      <div class="card-body"><div class="event-log" id="event-log"><div class="placeholder">Waiting for events...</div></div></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const state = {
+  nodes: {},
+  clients: {},
+  chunks: {},
+  sagas: [],
+  stats: {
+    total_morphs: 0,
+    dedup_hits: 0,
+    integrity_fails: 0,
+    etag_hits: 0,
+    rs_verify_fails: 0,
+    tier_switches: 0,
+    total_chunks_registered: 0,
+  },
+  events: [],
+  eventCount: 0,
+  eventTimes: [],
+  selectedChunkId: "",
+};
+
+const ui = {
+  paused: false,
+  autoScroll: true,
+  component: "all",
+  query: "",
+  logLimit: 140,
+};
+
+const runtime = {
+  pendingEvents: [],
+  reconnectTimer: null,
+};
+
+const MAX_EVENTS = 400;
+const MAX_SAGAS = 120;
+const MAX_TP_POINTS = 80;
+const EVENT_RATE_POINTS = 60;
+
+const throughputHistory = {};
+const banditState = {};
+const CLIENT_COLORS = ["#60a5fa", "#34d399", "#f59e0b", "#fb7185", "#22d3ee", "#f472b6"];
+const clientColors = {};
+let colorIdx = 0;
+
+function safeNum(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function shortURL(url = "") {
+  return String(url).replace(/^https?:\/\//, "").replace(/:\d+$/, "");
+}
+
+function clip(text, n) {
+  const s = String(text || "");
+  return s.length > n ? s.slice(0, n) + "..." : s;
+}
+
+function getClientColor(id) {
+  if (!clientColors[id]) {
+    clientColors[id] = CLIENT_COLORS[colorIdx % CLIENT_COLORS.length];
+    colorIdx += 1;
+  }
+  return clientColors[id];
+}
+
+const tpCtx = document.getElementById("throughput-chart").getContext("2d");
+const throughputChart = new Chart(tpCtx, {
+  type: "line",
+  data: { labels: [], datasets: [] },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    plugins: {
+      legend: {
+        labels: { color: "#90a6ce", font: { size: 10 } },
+      },
+    },
+    scales: {
+      x: {
+        display: false,
+        grid: { color: "#203353" },
+      },
+      y: {
+        min: 0,
+        grid: { color: "#203353" },
+        ticks: {
+          color: "#90a6ce",
+          font: { size: 10 },
+          callback: (v) => Number(v).toFixed(1) + " Mbps",
+        },
+      },
+    },
+  },
+});
+
+const rateCtx = document.getElementById("event-rate-chart").getContext("2d");
+const eventRateChart = new Chart(rateCtx, {
+  type: "line",
+  data: {
+    labels: Array.from({ length: EVENT_RATE_POINTS }, (_, i) => String(i + 1)),
+    datasets: [
+      {
+        label: "events/s",
+        data: new Array(EVENT_RATE_POINTS).fill(0),
+        borderColor: "#2dd4bf",
+        backgroundColor: "#2dd4bf22",
+        fill: true,
+        pointRadius: 0,
+        borderWidth: 1.8,
+        tension: 0.25,
+      },
+    ],
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    plugins: {
+      legend: { display: false },
+    },
+    scales: {
+      x: {
+        display: false,
+      },
+      y: {
+        beginAtZero: true,
+        ticks: {
+          color: "#90a6ce",
+          font: { size: 10 },
+          precision: 0,
+        },
+        grid: { color: "#203353" },
+      },
+    },
+  },
+});
+
+const formatCtx = document.getElementById("format-chart").getContext("2d");
+const formatChart = new Chart(formatCtx, {
+  type: "doughnut",
+  data: {
+    labels: ["REP_3", "RS_4_2", "RS_10_4"],
+    datasets: [
+      {
+        data: [0, 0, 0],
+        backgroundColor: ["#22c55e", "#f59e0b", "#ef4444"],
+        borderColor: "#0f1e37",
+        borderWidth: 1,
+      },
+    ],
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: { color: "#90a6ce", font: { size: 9 } },
+      },
+    },
+    cutout: "62%",
+  },
+});
+
+function setConnectionStatus(live, text) {
+  const dot = document.getElementById("conn-dot");
+  const label = document.getElementById("conn-label");
+  dot.classList.toggle("live", Boolean(live));
+  label.textContent = text;
+}
+
+function updateEventCounters() {
+  document.getElementById("event-count").textContent = `${state.eventCount} events`;
+  document.getElementById("buffer-count").textContent = `${runtime.pendingEvents.length} buffered`;
+}
+
+function addThroughputPoint(clientId, mbps) {
+  if (!throughputHistory[clientId]) {
+    throughputHistory[clientId] = [];
+  }
+  throughputHistory[clientId].push(safeNum(mbps));
+  if (throughputHistory[clientId].length > MAX_TP_POINTS) {
+    throughputHistory[clientId].shift();
+  }
+
+  const ids = Object.keys(throughputHistory);
+  if (!ids.length) {
+    return;
+  }
+  const maxLen = Math.max(...ids.map((id) => throughputHistory[id].length));
+  throughputChart.data.labels = Array.from({ length: maxLen }, (_, i) => String(i + 1));
+  throughputChart.data.datasets = ids.map((id) => ({
+    label: id,
+    data: throughputHistory[id],
+    borderColor: getClientColor(id),
+    backgroundColor: "transparent",
+    borderWidth: 1.6,
+    pointRadius: 0,
+    tension: 0.25,
+  }));
+  throughputChart.update("none");
+}
+
+function updateNodes() {
+  const el = document.getElementById("node-grid");
+  const rows = Object.entries(state.nodes).sort((a, b) => a[0].localeCompare(b[0]));
+  if (!rows.length) {
+    el.innerHTML = '<div class="placeholder">Waiting for edge node updates.</div>';
+    document.getElementById("s-nodes").textContent = "0";
+    return;
+  }
+
+  el.innerHTML = rows.map(([url, node]) => {
+    const latencies = Array.isArray(node.latencies) ? node.latencies : [];
+    const avgMs = latencies.length
+      ? (latencies.reduce((sum, v) => sum + safeNum(v), 0) / latencies.length).toFixed(0)
+      : "-";
+    return `
+      <div class="node-row">
+        <div class="node-dot ${node.circuit_state || "UNKNOWN"}"></div>
+        <div style="flex:1;min-width:0">
+          <div class="mono" style="font-size:11px">${clip(shortURL(url), 26)}</div>
+          <div class="muted" style="font-size:11px">${safeNum(node.shard_count)} shards | ${avgMs}ms avg</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("s-nodes").textContent = String(rows.length);
+}
+
+function updateBandit() {
+  const el = document.getElementById("bandit-list");
+  const rows = Object.entries(banditState)
+    .map(([url, meta]) => ({ url, ...meta }))
+    .sort((a, b) => b.winRate - a.winRate);
+
+  if (!rows.length) {
+    el.innerHTML = '<div class="placeholder">Bandit data appears when client fetch telemetry arrives.</div>';
+    return;
+  }
+
+  el.innerHTML = rows.map((row) => {
+    const pct = Math.max(0, Math.min(100, Math.round(safeNum(row.winRate) * 100)));
+    return `
+      <div class="bandit-row">
+        <div class="mono muted" title="${row.url}">${clip(shortURL(row.url), 14)}</div>
+        <div class="bandit-bg"><div class="bandit-fill" style="width:${pct}%"></div></div>
+        <div class="mono">${pct}%</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function updateClients() {
+  const el = document.getElementById("client-grid");
+  const rows = Object.entries(state.clients).sort((a, b) => a[0].localeCompare(b[0]));
+  if (!rows.length) {
+    el.innerHTML = '<div class="placeholder">No active client telemetry yet.</div>';
+    return;
+  }
+
+  el.innerHTML = rows.map(([clientId, meta]) => {
+    const tier = String(meta.current_tier || "1080p");
+    const tierCls = `tier-${tier.replace(/\s+/g, "")}`;
+    const color = getClientColor(clientId);
+    return `
+      <div class="client-row">
+        <div style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></div>
+        <div style="flex:1;min-width:0">
+          <div class="mono" style="font-size:11px">${clip(clientId, 14)}</div>
+          <div class="muted" style="font-size:11px">${safeNum(meta.chunks_played)} chunks played</div>
+        </div>
+        <span class="tier ${tierCls}">${tier}</span>
+        <div class="mono" style="font-size:11px">${safeNum(meta.ewma_mbps).toFixed(1)} Mbps</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function heatColor(heat) {
+  const h = Math.max(0, Math.min(100, safeNum(heat, 0)));
+  if (h < 20) return "#134e4a";
+  if (h < 40) return "#14665d";
+  if (h < 60) return "#4d6746";
+  if (h < 80) return "#7c5e2d";
+  return "#8b2f2f";
+}
+
+function borderColor(fmt) {
+  if (fmt === "REP_3") return "#22c55e88";
+  if (fmt === "RS_4_2") return "#f59e0b88";
+  if (fmt === "RS_10_4") return "#ef444488";
+  return "#2a3f67";
+}
+
+function updateHeatMap() {
+  const el = document.getElementById("heat-grid");
+  const rows = Object.entries(state.chunks)
+    .map(([chunkId, chunk]) => ({ chunkId, ...chunk }))
+    .sort((a, b) => safeNum(b.heat_score) - safeNum(a.heat_score))
+    .slice(0, 260);
+
+  if (!rows.length) {
+    el.innerHTML = '<div class="placeholder">Chunk heat appears as the observer posts updates.</div>';
+    return;
+  }
+
+  el.innerHTML = rows.map((row) => {
+    const tip = `${row.chunkId.slice(0, 10)} | heat ${safeNum(row.heat_score).toFixed(1)} | ${row.format} | ${row.morph_state}`;
+    const selected = state.selectedChunkId === row.chunkId ? "selected" : "";
+    return `
+      <button
+        type="button"
+        class="heat-cell ${selected}"
+        data-chunk-id="${row.chunkId}"
+        title="${tip}"
+        style="background:${heatColor(row.heat_score)};border-color:${borderColor(row.format)}"
+      ></button>
+    `;
+  }).join("");
+}
+
+function renderChunkInspector() {
+  const el = document.getElementById("chunk-inspector");
+  const chunkId = state.selectedChunkId;
+  if (!chunkId || !state.chunks[chunkId]) {
+    el.innerHTML = '<div class="placeholder">Select a chunk cell from the heat map to inspect details.</div>';
+    return;
+  }
+
+  const chunk = state.chunks[chunkId];
+  const heat = safeNum(chunk.heat_score);
+  const hotness = heat >= 75 ? "hot" : heat >= 40 ? "warm" : "cold";
+
+  el.innerHTML = `
+    <div class="inspector-row"><div class="k">Chunk</div><div class="mono">${chunkId}</div></div>
+    <div class="inspector-row"><div class="k">Video</div><div class="mono">${chunk.video_id || "-"}</div></div>
+    <div class="inspector-row"><div class="k">Format</div><div class="mono">${chunk.format || "REP_3"}</div></div>
+    <div class="inspector-row"><div class="k">Morph State</div><div class="mono">${chunk.morph_state || "STABLE"}</div></div>
+    <div class="inspector-row"><div class="k">Heat Score</div><div class="mono">${heat.toFixed(2)} (${hotness})</div></div>
+  `;
+}
+
+function updateSaga() {
+  const el = document.getElementById("saga-list");
+  if (!state.sagas.length) {
+    el.innerHTML = '<div class="placeholder">Morph transitions will be listed here.</div>';
+    return;
+  }
+
+  el.innerHTML = state.sagas.slice(0, 80).map((ev) => {
+    const ts = ev.ts ? new Date(ev.ts).toLocaleTimeString() : "-";
+    const chunk = clip((ev.chunk_id || "").slice(0, 14), 14);
+    const stateName = String(ev.to_state || "STABLE");
+    return `
+      <div class="saga-row">
+        <span class="muted">${ts}</span>
+        <span class="mono">${chunk}</span>
+        <span class="state-badge ${stateName}">${stateName}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function updateFormatChart() {
+  const values = Object.values(state.chunks);
+  let rep = 0;
+  let rs42 = 0;
+  let rs104 = 0;
+  for (const chunk of values) {
+    const fmt = String(chunk.format || "REP_3");
+    if (fmt === "REP_3") rep += 1;
+    else if (fmt === "RS_4_2") rs42 += 1;
+    else if (fmt === "RS_10_4") rs104 += 1;
+  }
+  formatChart.data.datasets[0].data = [rep, rs42, rs104];
+  formatChart.update("none");
+}
+
+function updateStats() {
+  const s = state.stats;
+  document.getElementById("s-chunks").textContent = String(safeNum(s.total_chunks_registered));
+  document.getElementById("s-morphs").textContent = String(safeNum(s.total_morphs));
+  document.getElementById("s-dedup").textContent = String(safeNum(s.dedup_hits));
+  document.getElementById("s-etag").textContent = String(safeNum(s.etag_hits));
+  document.getElementById("s-rs-fails").textContent = String(safeNum(s.rs_verify_fails));
+  document.getElementById("s-int-fails").textContent = String(safeNum(s.integrity_fails));
+  document.getElementById("s-tier-sw").textContent = String(safeNum(s.tier_switches));
+
+  const chunkTotal = Math.max(1, safeNum(s.total_chunks_registered));
+  const dedupPct = Math.max(0, Math.min(100, (safeNum(s.dedup_hits) / chunkTotal) * 100));
+  const etagPct = Math.max(0, Math.min(100, (safeNum(s.etag_hits) / chunkTotal) * 100));
+  const failurePenalty = (safeNum(s.integrity_fails) + safeNum(s.rs_verify_fails)) * 5;
+  const stabilityPct = Math.max(0, Math.min(100, 100 - failurePenalty));
+
+  document.getElementById("adv-dedup-val").textContent = `${dedupPct.toFixed(1)}%`;
+  document.getElementById("adv-etag-val").textContent = `${etagPct.toFixed(1)}%`;
+  document.getElementById("adv-safe-val").textContent = `${stabilityPct.toFixed(1)}%`;
+
+  document.getElementById("adv-dedup-bar").style.width = `${dedupPct.toFixed(1)}%`;
+  document.getElementById("adv-etag-bar").style.width = `${etagPct.toFixed(1)}%`;
+  document.getElementById("adv-safe-bar").style.width = `${stabilityPct.toFixed(1)}%`;
+}
+
+function buildDetail(ev) {
+  const name = String(ev.event || "");
+  if (name === "fetch_latency") {
+    return `${shortURL(ev.node_url)} ${safeNum(ev.latency_ms).toFixed(0)}ms${ev.etag_hit ? " [304]" : ""}`;
+  }
+  if (name === "circuit_state_change") {
+    return `${shortURL(ev.node_url)} ${ev.from_state || "?"}->${ev.to_state || "?"} (${ev.trigger || "unknown"})`;
+  }
+  if (name === "tier_switch") {
+    return `${ev.client_id || "-"} ${ev.from_tier || "?"}->${ev.to_tier || "?"} ${safeNum(ev.ewma_mbps).toFixed(1)}Mbps`;
+  }
+  if (name === "throughput_sample") {
+    return `${ev.client_id || "-"} ${safeNum(ev.ewma_mbps).toFixed(1)}Mbps [${ev.current_tier || "?"}]`;
+  }
+  if (name === "morph_triggered") {
+    return `${clip(ev.chunk_id || "", 10)} ${ev.from_format || "?"}->${ev.to_format || "?"}`;
+  }
+  if (name === "heat_update") {
+    return `${clip(ev.chunk_id || "", 10)} ${safeNum(ev.old_heat).toFixed(1)}->${safeNum(ev.new_heat).toFixed(1)}`;
+  }
+  if (name === "rs_verify_fail") {
+    return `${clip(ev.chunk_id || "", 10)} parity ${ev.parity_index ?? "?"}`;
+  }
+  if (name === "dedup_match") {
+    return `${clip(ev.uploaded_chunk_id || "", 10)} -> ${clip(ev.matched_chunk_id || "", 10)}`;
+  }
+  if (ev.node_url) {
+    return shortURL(ev.node_url);
+  }
+  if (ev.chunk_id) {
+    return clip(ev.chunk_id, 16);
+  }
+  return "";
+}
+
+function pushEvent(ev) {
+  state.events.unshift(ev);
+  if (state.events.length > MAX_EVENTS) {
+    state.events.length = MAX_EVENTS;
+  }
+  renderEventLog();
+}
+
+function eventMatchesFilter(ev) {
+  if (ui.component !== "all" && String(ev.component || "unknown") !== ui.component) {
+    return false;
+  }
+  const q = ui.query.trim().toLowerCase();
+  if (!q) {
+    return true;
+  }
+  const haystack = `${ev.event || ""} ${ev.component || ""} ${ev.chunk_id || ""} ${ev.node_url || ""} ${buildDetail(ev)}`.toLowerCase();
+  return haystack.includes(q);
+}
+
+function renderEventLog() {
+  const el = document.getElementById("event-log");
+  const filtered = state.events.filter(eventMatchesFilter).slice(0, ui.logLimit);
+
+  if (!filtered.length) {
+    el.innerHTML = '<div class="placeholder">No events match current filters.</div>';
+    return;
+  }
+
+  el.innerHTML = filtered.map((ev) => {
+    const ts = ev.ts ? new Date(ev.ts).toLocaleTimeString() : "-";
+    const component = String(ev.component || "unknown");
+    const eventName = clip(ev.event || "", 24);
+    const detail = clip(buildDetail(ev), 120);
+    return `
+      <div class="event-row">
+        <span class="muted">${ts}</span>
+        <span class="event-comp ${component}">${component}</span>
+        <span class="mono">${eventName}</span>
+        <span class="muted">${detail}</span>
+      </div>
+    `;
+  }).join("");
+
+  if (ui.autoScroll) {
+    el.scrollTop = 0;
+  }
+}
+
+function processEvent(ev, options = { countEvent: true, includeInLog: true }) {
+  if (!ev || typeof ev !== "object") {
+    return;
+  }
+
+  if (options.countEvent && ev.event !== "ping") {
+    state.eventCount += 1;
+    state.eventTimes.push(Date.now());
+    if (state.eventTimes.length > 4000) {
+      state.eventTimes.splice(0, state.eventTimes.length - 4000);
+    }
+  }
+
+  const ensureNode = (url) => {
+    if (!url) {
+      return null;
+    }
+    if (!state.nodes[url]) {
+      state.nodes[url] = {
+        circuit_state: "UNKNOWN",
+        shard_count: 0,
+        latencies: [],
+      };
+    }
+    return state.nodes[url];
+  };
+
+  const ensureClient = (id) => {
+    if (!id) {
+      return null;
+    }
+    if (!state.clients[id]) {
+      state.clients[id] = {
+        current_tier: "1080p",
+        ewma_mbps: 0,
+        chunks_played: 0,
+      };
+    }
+    return state.clients[id];
+  };
+
+  const ensureChunk = (id) => {
+    if (!id) {
+      return null;
+    }
+    if (!state.chunks[id]) {
+      state.chunks[id] = {
+        video_id: "",
+        heat_score: 100,
+        format: "REP_3",
+        morph_state: "STABLE",
+      };
+    }
+    return state.chunks[id];
+  };
+
+  switch (ev.event) {
+    case "circuit_state_change": {
+      const node = ensureNode(ev.node_url);
+      if (node) {
+        node.circuit_state = ev.to_state || "UNKNOWN";
+      }
+      updateNodes();
+      break;
+    }
+
+    case "shard_get":
+    case "shard_put":
+    case "shard_delete":
+    case "shard_get_304": {
+      const node = ensureNode(ev.node_url);
+      if (node && ev.latency_ms != null) {
+        node.latencies.push(safeNum(ev.latency_ms));
+        if (node.latencies.length > 25) {
+          node.latencies.shift();
+        }
+      }
+      if (ev.event === "shard_get_304") {
+        state.stats.etag_hits += 1;
+        updateStats();
+      }
+      updateNodes();
+      break;
+    }
+
+    case "shard_registered": {
+      const node = ensureNode(ev.node_url);
+      if (node) {
+        node.shard_count += 1;
+      }
+      updateNodes();
+      break;
+    }
+
+    case "bandit_update": {
+      if (ev.node_url != null && ev.alpha != null && ev.beta != null) {
+        const alpha = safeNum(ev.alpha);
+        const beta = safeNum(ev.beta);
+        const denom = alpha + beta;
+        banditState[ev.node_url] = {
+          alpha,
+          beta,
+          winRate: denom > 0 ? alpha / denom : 0,
+        };
+        updateBandit();
+      }
+      break;
+    }
+
+    case "throughput_sample": {
+      const client = ensureClient(ev.client_id);
+      if (client) {
+        client.ewma_mbps = safeNum(ev.ewma_mbps, client.ewma_mbps);
+        client.current_tier = ev.current_tier || client.current_tier;
+        addThroughputPoint(ev.client_id, client.ewma_mbps);
+      }
+      updateClients();
+      break;
+    }
+
+    case "tier_switch": {
+      const client = ensureClient(ev.client_id);
+      if (client) {
+        client.current_tier = ev.to_tier || client.current_tier;
+      }
+      state.stats.tier_switches += 1;
+      updateClients();
+      updateStats();
+      break;
+    }
+
+    case "chunk_played": {
+      const client = ensureClient(ev.client_id);
+      if (client) {
+        client.chunks_played += 1;
+      }
+      updateClients();
+      break;
+    }
+
+    case "heat_update": {
+      const chunk = ensureChunk(ev.chunk_id);
+      if (chunk) {
+        chunk.heat_score = safeNum(ev.new_heat, chunk.heat_score);
+        chunk.format = ev.format || chunk.format;
+      }
+      updateHeatMap();
+      updateFormatChart();
+      renderChunkInspector();
+      break;
+    }
+
+    case "morph_saga_transition": {
+      const chunk = ensureChunk(ev.chunk_id);
+      if (chunk) {
+        chunk.morph_state = ev.to_state || chunk.morph_state;
+      }
+      state.sagas.unshift(ev);
+      if (state.sagas.length > MAX_SAGAS) {
+        state.sagas.length = MAX_SAGAS;
+      }
+      if (ev.to_state === "STABLE" && ev.from_state === "CLEANUP") {
+        state.stats.total_morphs += 1;
+      }
+      updateSaga();
+      updateHeatMap();
+      updateFormatChart();
+      renderChunkInspector();
+      updateStats();
+      break;
+    }
+
+    case "dedup_match":
+      state.stats.dedup_hits += 1;
+      updateStats();
+      break;
+
+    case "integrity_fail":
+      state.stats.integrity_fails += 1;
+      updateStats();
+      break;
+
+    case "rs_verify_fail":
+      state.stats.rs_verify_fails += 1;
+      updateStats();
+      break;
+
+    case "chunk_registered": {
+      state.stats.total_chunks_registered += 1;
+      const chunk = ensureChunk(ev.chunk_id);
+      if (chunk) {
+        chunk.video_id = ev.video_id || chunk.video_id;
+      }
+      updateHeatMap();
+      updateFormatChart();
+      updateStats();
+      break;
+    }
+
+    default:
+      break;
+  }
+
+  if (options.includeInLog && ev.event !== "ping") {
+    pushEvent(ev);
+  }
+
+  updateEventCounters();
+}
+
+function updateEventRateTick() {
+  const now = Date.now();
+  const cutoff = now - 60_000;
+  state.eventTimes = state.eventTimes.filter((t) => t >= cutoff);
+
+  const oneSecondCutoff = now - 1000;
+  const perSecond = state.eventTimes.filter((t) => t >= oneSecondCutoff).length;
+  document.getElementById("event-rate").textContent = `${perSecond}/s`;
+
+  const series = eventRateChart.data.datasets[0].data;
+  series.push(perSecond);
+  if (series.length > EVENT_RATE_POINTS) {
+    series.shift();
+  }
+  eventRateChart.update("none");
+}
+
+function syncFilterLabel() {
+  const filterText = ui.component === "all" ? "all components" : ui.component;
+  const queryText = ui.query ? ` | query: ${ui.query}` : "";
+  document.getElementById("log-filter-label").textContent = `${filterText}${queryText}`;
+}
+
+function togglePause() {
+  ui.paused = !ui.paused;
+  const button = document.getElementById("pause-btn");
+  const label = document.getElementById("pause-state");
+
+  if (ui.paused) {
+    button.textContent = "Resume Stream";
+    label.textContent = "Paused: buffering incoming events";
+    return;
+  }
+
+  button.textContent = "Pause Stream";
+  label.textContent = "Live updates enabled";
+
+  const drain = () => {
+    if (!runtime.pendingEvents.length || ui.paused) {
+      updateEventCounters();
+      return;
+    }
+    const batch = runtime.pendingEvents.splice(0, 120);
+    for (const ev of batch) {
+      processEvent(ev, { countEvent: true, includeInLog: true });
+    }
+    requestAnimationFrame(drain);
+  };
+  drain();
+}
+
+function bindToolbar() {
+  document.getElementById("pause-btn").addEventListener("click", togglePause);
+
+  document.getElementById("auto-scroll-check").addEventListener("change", (e) => {
+    ui.autoScroll = Boolean(e.target.checked);
+  });
+
+  document.getElementById("component-filter").addEventListener("change", (e) => {
+    ui.component = String(e.target.value || "all");
+    syncFilterLabel();
+    renderEventLog();
+  });
+
+  document.getElementById("search-input").addEventListener("input", (e) => {
+    ui.query = String(e.target.value || "").trim();
+    syncFilterLabel();
+    renderEventLog();
+  });
+
+  document.getElementById("log-limit").addEventListener("input", (e) => {
+    ui.logLimit = safeNum(e.target.value, 140);
+    document.getElementById("log-limit-label").textContent = `${ui.logLimit} rows`;
+    renderEventLog();
+  });
+
+  document.getElementById("clear-log-btn").addEventListener("click", () => {
+    state.events = [];
+    renderEventLog();
+  });
+
+  document.getElementById("heat-grid").addEventListener("click", (e) => {
+    const target = e.target.closest(".heat-cell");
+    if (!target) {
+      return;
+    }
+    state.selectedChunkId = target.getAttribute("data-chunk-id") || "";
+    updateHeatMap();
+    renderChunkInspector();
+  });
+}
+
+async function loadInitialState() {
+  try {
+    const resp = await fetch("/state");
+    const data = await resp.json();
+
+    state.stats = {
+      ...state.stats,
+      ...(data.stats || {}),
+    };
+
+    for (const [url, node] of Object.entries(data.nodes || {})) {
+      state.nodes[url] = {
+        circuit_state: node.circuit_state || "UNKNOWN",
+        shard_count: safeNum(node.shard_count),
+        latencies: Array.isArray(node.recent_latencies) ? node.recent_latencies.map((v) => safeNum(v)) : [],
+      };
+    }
+
+    for (const [clientId, client] of Object.entries(data.clients || {})) {
+      state.clients[clientId] = {
+        current_tier: client.current_tier || "1080p",
+        ewma_mbps: safeNum(client.ewma_mbps),
+        chunks_played: safeNum(client.chunks_played),
+      };
+      addThroughputPoint(clientId, safeNum(client.ewma_mbps));
+    }
+
+    for (const [chunkId, chunk] of Object.entries(data.chunks || {})) {
+      state.chunks[chunkId] = {
+        video_id: chunk.video_id || "",
+        heat_score: safeNum(chunk.heat_score, 100),
+        format: chunk.format || "REP_3",
+        morph_state: chunk.morph_state || "STABLE",
+      };
+    }
+
+    state.sagas = Array.isArray(data.saga_transitions) ? data.saga_transitions.slice(0, MAX_SAGAS) : [];
+    state.events = Array.isArray(data.recent_events) ? data.recent_events.slice(0, MAX_EVENTS) : [];
+    state.eventCount = state.events.length;
+
+    for (const ev of state.events) {
+      if (ev.event === "bandit_update" && ev.node_url != null && ev.alpha != null && ev.beta != null) {
+        const alpha = safeNum(ev.alpha);
+        const beta = safeNum(ev.beta);
+        const denom = alpha + beta;
+        banditState[ev.node_url] = {
+          alpha,
+          beta,
+          winRate: denom > 0 ? alpha / denom : 0,
+        };
+      }
+    }
+
+    updateNodes();
+    updateBandit();
+    updateClients();
+    updateHeatMap();
+    renderChunkInspector();
+    updateSaga();
+    updateFormatChart();
+    updateStats();
+    renderEventLog();
+    updateEventCounters();
+  } catch (err) {
+    console.warn("initial state load failed", err);
+  }
+}
+
+function connectSSE() {
+  setConnectionStatus(false, "Connecting...");
+  const source = new EventSource("/events/stream");
+
+  source.onopen = () => {
+    setConnectionStatus(true, "Live stream");
+  };
+
+  source.onmessage = (msg) => {
+    let ev;
+    try {
+      ev = JSON.parse(msg.data);
+    } catch {
+      return;
+    }
+
+    if (!ev || ev.event === "ping") {
+      return;
+    }
+
+    if (ui.paused) {
+      runtime.pendingEvents.push(ev);
+      if (runtime.pendingEvents.length > 3000) {
+        runtime.pendingEvents.splice(0, runtime.pendingEvents.length - 3000);
+      }
+      updateEventCounters();
+      return;
+    }
+
+    processEvent(ev, { countEvent: true, includeInLog: true });
+  };
+
+  source.onerror = () => {
+    setConnectionStatus(false, "Reconnecting...");
+    source.close();
+    if (runtime.reconnectTimer) {
+      clearTimeout(runtime.reconnectTimer);
+    }
+    runtime.reconnectTimer = setTimeout(connectSSE, 2500);
+  };
+}
+
+bindToolbar();
+syncFilterLabel();
+loadInitialState().then(() => {
+  connectSSE();
+  setInterval(updateEventRateTick, 1000);
+});
+</script>
+</body>
+</html>

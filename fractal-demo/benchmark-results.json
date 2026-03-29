@@ -1,0 +1,83 @@
+{
+  "config": {
+    "edge_urls": [
+      "http://127.0.0.1:8081",
+      "http://127.0.0.1:8082",
+      "http://127.0.0.1:8083",
+      "http://127.0.0.1:8084"
+    ],
+    "include_client": true,
+    "iterations": 40,
+    "payload_bytes": 131072,
+    "start_stack": true
+  },
+  "dashboard_stats": {
+    "dedup_hits": 43,
+    "etag_hits": 43,
+    "integrity_fails": 0,
+    "rs_verify_fails": 0,
+    "tier_switches": 0,
+    "total_chunks_registered": 12,
+    "total_morphs": 0
+  },
+  "generated_at": "2026-03-29T11:49:28Z",
+  "metrics": {
+    "client_playback": {
+      "chunks_played_delta": 0,
+      "seconds": 0.196
+    },
+    "dashboard_state": {
+      "count": 40,
+      "max_ms": 2.495,
+      "mean_ms": 1.73,
+      "min_ms": 1.532,
+      "p50_ms": 1.655,
+      "p95_ms": 2.053
+    },
+    "dedup": {
+      "count": 40,
+      "max_ms": 17.276,
+      "mean_ms": 5.441,
+      "min_ms": 2.835,
+      "p50_ms": 4.548,
+      "p95_ms": 11.196
+    },
+    "edge_get_304": {
+      "count": 40,
+      "max_ms": 2.473,
+      "mean_ms": 1.42,
+      "min_ms": 1.07,
+      "p50_ms": 1.326,
+      "p95_ms": 1.841
+    },
+    "edge_get_read": {
+      "bytes_total": 5242880,
+      "count": 40,
+      "max_ms": 2.923,
+      "mean_ms": 2.09,
+      "min_ms": 1.42,
+      "p50_ms": 1.972,
+      "p95_ms": 2.766,
+      "throughput_mib_s": 34.758
+    },
+    "edge_put": {
+      "bytes_total": 5242880,
+      "count": 40,
+      "max_ms": 7.602,
+      "mean_ms": 2.19,
+      "min_ms": 1.362,
+      "p50_ms": 1.874,
+      "p95_ms": 3.45,
+      "throughput_mib_s": 56.697
+    },
+    "manifest": {
+      "count": 40,
+      "max_ms": 12.526,
+      "mean_ms": 9.623,
+      "min_ms": 7.899,
+      "p50_ms": 9.327,
+      "p95_ms": 11.844
+    }
+  },
+  "video_id": "bench-20260329-114923"
+}

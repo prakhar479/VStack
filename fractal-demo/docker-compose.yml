@@ -1,0 +1,147 @@
+version: '3.9'
+
+services:
+  metadata:
+    build:
+      context: .
+      dockerfile: metadata/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - fractal-db:/data
+    environment:
+      DB_PATH: /data/fractal.db
+      DASHBOARD_URL: http://dashboard:9000
+      FRACTAL_TOKEN: ${FRACTAL_TOKEN:-change-me}
+    command: uvicorn metadata.main:app --host 0.0.0.0 --port 8000
+
+  meta-engine:
+    build:
+      context: .
+      dockerfile: meta_engine/Dockerfile
+    depends_on:
+      - metadata
+      - dashboard
+    volumes:
+      - fractal-db:/data
+    environment:
+      DB_PATH: /data/fractal.db
+      METADATA_URL: http://metadata:8000
+      DASHBOARD_URL: http://dashboard:9000
+      FRACTAL_TOKEN: ${FRACTAL_TOKEN:-change-me}
+    command: python -m meta_engine.main
+
+  edge-a:
+    build:
+      context: .
+      dockerfile: edge/Dockerfile
+    ports:
+      - "8081:8080"
+    environment:
+      NODE_URL: http://edge-a:8080
+      METADATA_URL: http://metadata:8000
+      DASHBOARD_URL: http://dashboard:9000
+      FRACTAL_TOKEN: ${FRACTAL_TOKEN:-change-me}
+    command:
+      [
+        "/app/edge",
+        "--port",
+        "8080",
+        "--node-url",
+        "http://edge-a:8080",
+        "--metadata",
+        "http://metadata:8000",
+        "--dashboard",
+        "http://dashboard:9000",
+        "--store-dir",
+        "/tmp/fractal-shards",
+      ]
+
+  edge-b:
+    build:
+      context: .
+      dockerfile: edge/Dockerfile
+    ports:
+      - "8082:8080"
+    environment:
+      NODE_URL: http://edge-b:8080
+      METADATA_URL: http://metadata:8000
+      DASHBOARD_URL: http://dashboard:9000
+      FRACTAL_TOKEN: ${FRACTAL_TOKEN:-change-me}
+    command:
+      [
+        "/app/edge",
+        "--port",
+        "8080",
+        "--node-url",
+        "http://edge-b:8080",
+        "--metadata",
+        "http://metadata:8000",
+        "--dashboard",
+        "http://dashboard:9000",
+        "--store-dir",
+        "/tmp/fractal-shards",
+      ]
+
+  edge-c:
+    build:
+      context: .
+      dockerfile: edge/Dockerfile
+    ports:
+      - "8083:8080"
+    environment:
+      NODE_URL: http://edge-c:8080
+      METADATA_URL: http://metadata:8000
+      DASHBOARD_URL: http://dashboard:9000
+      FRACTAL_TOKEN: ${FRACTAL_TOKEN:-change-me}
+    command:
+      [
+        "/app/edge",
+        "--port",
+        "8080",
+        "--node-url",
+        "http://edge-c:8080",
+        "--metadata",
+        "http://metadata:8000",
+        "--dashboard",
+        "http://dashboard:9000",
+        "--store-dir",
+        "/tmp/fractal-shards",
+      ]
+
+  edge-d:
+    build:
+      context: .
+      dockerfile: edge/Dockerfile
+    ports:
+      - "8084:8080"
+    environment:
+      NODE_URL: http://edge-d:8080
+      METADATA_URL: http://metadata:8000
+      DASHBOARD_URL: http://dashboard:9000
+      FRACTAL_TOKEN: ${FRACTAL_TOKEN:-change-me}
+    command:
+      [
+        "/app/edge",
+        "--port",
+        "8080",
+        "--node-url",
+        "http://edge-d:8080",
+        "--metadata",
+        "http://metadata:8000",
+        "--dashboard",
+        "http://dashboard:9000",
+        "--store-dir",
+        "/tmp/fractal-shards",
+      ]
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    ports:
+      - "9000:9000"
+    command: uvicorn dashboard.main:app --host 0.0.0.0 --port 9000
+
+volumes:
+  fractal-db:
