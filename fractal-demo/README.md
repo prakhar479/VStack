@@ -1,4 +1,4 @@
-# fractal-demo
+# Fractal
 
 FRACTAL first-iteration proof-of-concept workspace for adaptive distributed video storage and playback.
 
@@ -208,5 +208,3 @@ Run compose integration health test (requires Docker):
 pytest tests/test_phase6.py -m integration
 ```
 
-## Phase Gates
-Phase gate acceptance criteria are tracked in PHASE_GATES.md. Keep gate verification in order and do not advance before current gate checks pass.
